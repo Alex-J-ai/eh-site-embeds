@@ -1,6 +1,6 @@
-/*! Empowered Heart interactive sections v0.6.0 — Demo F's own sections and behaviour, mounted where a page has a
+/*! Empowered Heart interactive sections v0.6.1 — Demo F's own sections and behaviour, mounted where a page has a
  * marker link. Load once per site (Squarespace: Settings > Code Injection > Footer):
- *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.6.0/port/eh-port.js" defer></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.6.1/port/eh-port.js" defer></script>
  * Markers (a link in the page text; the paragraph holding it is replaced):
  *   #eh-port:<page>/<n>  one of Demo F's interactive sections (port/pages/<page>.json)
  *   #eh-port:map         the interactive map (map/eh-map.js), reading the "Map stations" blog
@@ -106,6 +106,19 @@
 		/* 0.6: Demo F's bands run edge to edge, so the Squarespace section holding them drops its padding and width limit */
 		var sec = block.closest && block.closest('.page-section, article.sqs-layout, .blog-item-content-wrapper');
 		if (sec) { sec.classList.add('eh-wide'); topRoom(); }
+		/* 0.6.1: an article post shows only Demo F's article; Squarespace's own post title, author, tags and comments step aside */
+		if (block.closest && block.closest('.blog-item-content')) {
+			document.documentElement.classList.add('eh-article');
+			var wrap = block.closest('article, .blog-item-wrapper'); if (wrap) { wrap.classList.add('eh-wide'); }
+			once('eh-article-css', function () {
+				var st = document.createElement('style');
+				st.textContent = 'html.eh-article .blog-item-top-wrapper,html.eh-article .blog-item-meta-wrapper,html.eh-article .blog-item-author-profile-wrapper,' +
+					'html.eh-article .blog-item-comments,html.eh-article .item-pagination,html.eh-article .blog-item-title,html.eh-article .blog-item-tag-wrapper,html.eh-article .blog-item-category-wrapper,html.eh-article .blog-meta-section,html.eh-article .blog-meta-item--tags{display:none!important}' +
+					'html.eh-article .blog-item-wrapper,html.eh-article .blog-item-inner-wrapper,html.eh-article .blog-item-content-wrapper,html.eh-article .blog-item-content{max-width:none!important;width:100%!important;padding:0!important;margin:0!important}' +
+					'html.eh-article .blog-side-by-side-item-wrapper{display:block!important}html.eh-article article.entry{padding:0!important;max-width:none!important}';
+				return st;
+			});
+		}
 		once('eh-wide-css', function () {
 			var st = document.createElement('style');
 			st.textContent = '.page-section.eh-wide{padding-top:var(--eh-top,0px)!important;padding-bottom:0!important;min-height:0!important}' +
@@ -129,6 +142,7 @@
 	function unmountAll() {
 		Array.prototype.forEach.call(document.querySelectorAll('[data-eh-port], [data-eh-map]'), function (h) { if (h.parentNode) { h.parentNode.removeChild(h); } });
 		Array.prototype.forEach.call(document.querySelectorAll('.eh-wide'), function (x) { x.classList.remove('eh-wide'); });
+		document.documentElement.classList.remove('eh-article');
 		Array.prototype.forEach.call(document.querySelectorAll('[data-eh-marker]'), function (b) { b.removeAttribute('data-eh-marker'); b.style.display = ''; });
 		Array.prototype.forEach.call(document.querySelectorAll('a[href^="#eh-port:"]'), function (a) { a.__eh = false; });
 	}
