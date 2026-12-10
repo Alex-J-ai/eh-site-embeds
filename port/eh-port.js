@@ -1,6 +1,6 @@
-/*! Empowered Heart interactive sections v0.6.1 — Demo F's own sections and behaviour, mounted where a page has a
+/*! Empowered Heart interactive sections v0.6.2 — Demo F's own sections and behaviour, mounted where a page has a
  * marker link. Load once per site (Squarespace: Settings > Code Injection > Footer):
- *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.6.1/port/eh-port.js" defer></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.6.2/port/eh-port.js" defer></script>
  * Markers (a link in the page text; the paragraph holding it is replaced):
  *   #eh-port:<page>/<n>  one of Demo F's interactive sections (port/pages/<page>.json)
  *   #eh-port:map         the interactive map (map/eh-map.js), reading the "Map stations" blog
@@ -137,7 +137,7 @@
 		first.style.setProperty('--eh-top', (hd && (pos === 'absolute' || pos === 'fixed')) ? hd.getBoundingClientRect().height + 'px' : '0px');
 		if (!window.__ehTopRoom) { window.__ehTopRoom = true; window.addEventListener('resize', topRoom); window.addEventListener('load', topRoom); }
 	}
-	function editing() { return !!(document.body && document.body.classList.contains('sqs-edit-mode')); }
+	function editing() { var b = document.body; return !!(b && (b.classList.contains('sqs-edit-mode-active') || b.classList.contains('sqs-is-page-editing') || b.classList.contains('sqs-layout-editing'))); }  /* 0.6.2: only while actually editing; the editor's preview shows the sections */
 	/* while someone edits the page, take the sections out and show the plain marker links, so a save keeps them */
 	function unmountAll() {
 		Array.prototype.forEach.call(document.querySelectorAll('[data-eh-port], [data-eh-map]'), function (h) { if (h.parentNode) { h.parentNode.removeChild(h); } });
