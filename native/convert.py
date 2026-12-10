@@ -93,7 +93,8 @@ def inline(el):
         elif c.name in ('img', 'svg'):
             continue
         else:
-            out.append(inline(c))
+            t = inline(c)
+            out.append(t + (' ' if c.name == 'span' and t and not t.endswith(' ') else ''))
     s = ''.join(out)
     return re.sub(r'\s+', ' ', s)
 
@@ -131,6 +132,7 @@ def rich(el, center=False):
         items = []
         for li in el.find_all('li', recursive=False):
             t = inline(li).strip()
+            if n == 'ol': t = re.sub(r'^(<[^>]+>)*\s*\d{1,2}\s*(</[^>]+>)*\s*', lambda m: '' if m.group(2) else (m.group(1) or ''), t, count=1)
             if t: items.append('<li><p style="white-space:pre-wrap;">%s</p></li>' % t)
         if not items: return []
         tag = 'ol' if n == 'ol' else 'ul'
@@ -194,7 +196,7 @@ def est_rows(htmls, cols, mobile=False):
         if h.startswith(('<ul', '<ol')):
             n = h.count('<li>'); lines = max(lines, n) + n * 0.3
         px += lines * size + (18 if size <= 30 else 22)
-    return max(1, math.ceil(px / pitch))
+    return max(1, math.ceil(px * 0.78 / pitch))
 
 # ---------- blocks ----------
 def text_block(htmls, card=False):
@@ -347,16 +349,17 @@ class Converter:
         return g.put(image_block(u, img.get('alt', ''), mask), x0, x1 + 1, y, rows, mrows)
 
     def buttons(self, g, row, x0, x1, y, center=False, only=None):
+        bw = lambda a: max(3, min(9, math.ceil((len(a.get_text(' ', strip=True)) * 8.5 + 64) / 56)))
         links = only or [a for a in row.find_all('a') if a.get_text(strip=True)]
         btns = [a for a in links if 'btn' in cls(a) and not (cls(a) & {'minor'})]
         rest = [a for a in links if a not in btns]
         x = x0
         if center and btns:
-            total = sum(min(8, max(5, len(a.get_text(strip=True)) // 3 + 3)) for a in btns)
+            total = sum(bw(a) + 1 for a in btns)
             x = max(x0, x0 + (x1 - x0 + 1 - total) // 2)
         ny = y
         for a in btns:
-            t = a.get_text(' ', strip=True); w = min(8, max(5, len(t) // 3 + 3))
+            t = a.get_text(' ', strip=True); w = bw(a)
             if x + w - 1 > x1: x = x0; y = ny
             ny = max(ny, g.put(button_block(t, a.get('href') or '#', 'center' if center else 'left'), x, x + w, y, 2, 2, 'center'))
             x += w + 1
@@ -408,27 +411,27 @@ class Converter:
         cardish = any(CARD_RX.search(' '.join(cls(c))) for c in k) or el.name in ('ul', 'ol')
         rowy = y
         for i in range(0, len(k), n):
-            maxy = rowy
+            row = []
             for j, c in enumerate(k[i:i + n]):
                 cx0 = x0 + j * (w + gap); cx1 = cx0 + w - 1
-                sub = Grid()
-                yy = 0
                 img = c.find('img')
                 body = copy.copy(c)
-                hs = []
-                if img and ASSET_RX.search(img.get('src', '')):
-                    yy = self.image(g, img, cx0, cx1, rowy)
+                has_img = bool(img and ASSET_RX.search(img.get('src', '')))
+                if has_img:
                     for im in body.find_all('img'): im.decompose()
-                else:
-                    yy = rowy
                 btns = body.find_all('a', class_='btn')
                 for bt in btns: bt.extract()
                 hs = rich(body) if body.name not in ('li',) else [P % ('', inline(body).strip())]
+                row.append((cx0, cx1, img if has_img else None, hs, btns))
+            trows = max([est_rows(r[3], w) + (2 if cardish else 0) for r in row if r[3]] or [0])
+            maxy = rowy
+            for cx0, cx1, img, hs, btns in row:
+                yy = rowy
+                if img is not None: yy = self.image(g, img, cx0, cx1, yy)
                 if hs:
-                    yy = g.put(text_block(hs, card=cardish), cx0, cx1 + 1, yy,
-                               est_rows(hs, w) + (2 if cardish else 0), est_rows(hs, 8, True) + (2 if cardish else 0))
+                    yy = g.put(text_block(hs, card=cardish), cx0, cx1 + 1, yy, trows, est_rows(hs, 8, True) + (2 if cardish else 0))
                 for bt in btns:
-                    yy = g.put(button_block(bt.get_text(' ', strip=True), bt.get('href') or '#'), cx0, cx1 + 1, yy, 2, 2, 'center')
+                    yy = g.put(button_block(bt.get_text(' ', strip=True), bt.get('href') or '#'), cx0, cx0 + min(w, 6), yy, 2, 2, 'center')
                 maxy = max(maxy, yy)
             rowy = maxy + 1
         return rowy - 1
@@ -452,6 +455,8 @@ class Converter:
             if cp: y = self.flow(g, cp, 4, 21, y + 1, True)
         elif 'hero' in cc and not (cc & {'hero--split'}) and not wrap.find(class_=re.compile('hero-grid')):
             y = self.flow(g, wrap, 1, 18, 1)
+        elif wrap is not sec and (cls(wrap) & SPLIT_CLASSES or self.looks_split(wrap)):
+            y = self.split(g, wrap, x0, x1, 1)
         else:
             y = self.flow(g, wrap, x0, x1, 1, center)
         gc, drows, mrows = g.build()
