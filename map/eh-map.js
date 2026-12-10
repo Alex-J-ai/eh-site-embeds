@@ -1,4 +1,4 @@
-/*! Empowered Heart interactive map v0.2.0 — embeds in any page (built for Squarespace code blocks).
+/*! Empowered Heart interactive map v0.2.1 — embeds in any page (built for Squarespace code blocks).
  * Usage: <div data-eh-map></div><script src=".../eh-map.js" defer></script>
  * Text comes from a Squarespace collection Katie edits (data-collection="/map-stations"), or a JSON file (data-data).
  * Collection entries: the entry's URL slug is the station or phase (heart, wound, ... home, experience, ...);
@@ -77,7 +77,16 @@
 				'</div>' +
 			'</div>';
 		var col = host.getAttribute('data-collection');
-		(col ? fromCollection(col, host) : fetch(src).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }))
+		function bundled() {
+			return fetch(src).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (d) {
+				var pat = host.getAttribute('data-link-pattern'), book = host.getAttribute('data-book-url');
+				if (pat) { Object.keys(d.items || {}).forEach(function (k) { var x = d.items[k]; if (x.url) { x.url = pat.replace('{key}', x.kind === 'phase' ? (FIRST[k] || k) : k); } }); }
+				if (book && d.book) { d.book.url = book; }
+				return d;
+			});
+		}
+		/* the collection is the source; the bundled copy covers previews where the page can't read it (e.g. Squarespace's sandboxed safe preview) */
+		(col ? fromCollection(col, host).catch(bundled) : bundled())
 			.then(function (d) { wire(root, host, d, linkBase); })
 			.catch(function () { root.querySelector('.panel__title').textContent = 'The map couldn’t load. Please refresh the page.'; });
 	}
