@@ -1,6 +1,6 @@
-/*! Empowered Heart interactive sections v0.4.2 — Demo F's own sections and behaviour, mounted where a page has a
+/*! Empowered Heart interactive sections v0.5.0 — Demo F's own sections and behaviour, mounted where a page has a
  * marker link. Load once per site (Squarespace: Settings > Code Injection > Footer):
- *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.4.2/port/eh-port.js" defer></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.5.0/port/eh-port.js" defer></script>
  * Markers (a link in the page text; the paragraph holding it is replaced):
  *   #eh-port:<page>/<n>  one of Demo F's interactive sections (port/pages/<page>.json)
  *   #eh-port:map         the interactive map (map/eh-map.js), reading the "Map stations" blog
@@ -134,6 +134,7 @@
 		host.setAttribute('data-collection', opts.collection || '/map-stations');
 		host.setAttribute('data-link-pattern', opts.linkPattern || '/{key}');
 		host.setAttribute('data-book-url', opts.bookUrl || '/books');
+		host.setAttribute('data-image', opts.image || 'https://images.squarespace-cdn.com/content/6b1a0ac7de86f9260fda9147/6127f9ed-7bee-414f-a914-e02bd897c65c/method-wheel.webp?format=1500w'); // the wheel art, from the site's Asset Library
 		block.parentNode.replaceChild(host, block);
 		if (!window.__ehMapLoading) { window.__ehMapLoading = loadScript(ROOT + 'map/eh-map.js'); }
 	}
@@ -151,21 +152,4 @@
 	once('eh-port-fonts', function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + 'eh-fonts.css'; return l; });
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', scan); } else { scan(); }
 	if (window.MutationObserver) { new MutationObserver(function () { scan(); }).observe(document.documentElement, { childList: true, subtree: true }); }
-	// Pictures the importer could not copy into Squarespace: load Demo F's original by file name. Only a picture that
-	// failed to load is touched, so pictures Katie uploads herself are never changed.
-	var IMG_FALLBACK = 'https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.4.2/port/img/';
-	var IMG_SWAP = {"topic-patterns":"client-altar-basket","topic-journaling":"client-candles-notebook","topic-relationships":"client-embrace","topic-compassion":"client-pocketbook-in-hand","topic-feeling":"client-katie-singing","topic-change":"client-hikers-trail","topic-community":"client-floor-circle","illo-path-individuals":"client-lap-notebook","illo-path-leaders":"client-coast-circle","illo-path-support":"foundation-group-heart-hands","hero-landscape":"client-sunset-overlook"}; // pictures that were not Katie's own -> her photo
-	function repairImg(img) {
-		if (!img || img.tagName !== 'IMG' || img.__ehFixed) { return; }
-		var src = img.currentSrc || img.src || '';
-		if (!/squarespace(-cdn)?\.com\//.test(src)) { return; }
-		var name = src.split('?')[0].split('/').pop();
-		var stem = name.replace(/\.(webp|jpe?g|png|svg)$/i, '').replace(/-(480|800|1200|1600)w$/, '');
-		if (IMG_SWAP[stem]) { name = IMG_SWAP[stem] + '.jpg'; }
-		if (!/\.(webp|jpe?g|png|svg)$/i.test(name)) { return; }
-		img.__ehFixed = true; img.removeAttribute('srcset'); img.src = IMG_FALLBACK + name;
-	}
-	document.addEventListener('error', function (e) { repairImg(e.target); }, true);
-	function repairAll() { Array.prototype.forEach.call(document.images, function (i) { if (i.complete && !i.naturalWidth) { repairImg(i); } }); }
-	if (document.readyState === 'complete') { repairAll(); } else { window.addEventListener('load', repairAll); }
 })();

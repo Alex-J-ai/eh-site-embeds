@@ -3570,7 +3570,7 @@ h3 .gc-min{margin:0 0 0 8px;vertical-align:middle}
 :host(.br-new) .lede{font-size:18px}
 
 :host(.br-new) .brand{gap:14px}
-:host(.br-new) .brand span{display:inline-block;width:132px;height:54px;font-size:0;letter-spacing:0;color:transparent;background:url(https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.4.2/port/img/eh-wordmark-charcoal.svg) no-repeat left center/contain}
+:host(.br-new) .brand span{display:inline-block;width:132px;height:54px;font-size:0;letter-spacing:0;color:transparent;background:none no-repeat left center/contain}
 :host(.br-new) .brand span em{color:transparent}
 :host(.br-new) .site-header{background:var(--br-bg)}
 :host(.br-new) .site-footer{background:var(--br-section);border-top-color:#eadfcb;color:var(--br-text)}
