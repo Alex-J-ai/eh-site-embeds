@@ -1,6 +1,6 @@
-/*! Empowered Heart interactive sections v0.3.2 — Demo F's own sections and behaviour, mounted where a page has a
+/*! Empowered Heart interactive sections v0.4.0 — Demo F's own sections and behaviour, mounted where a page has a
  * marker link. Load once per site (Squarespace: Settings > Code Injection > Footer):
- *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.3.2/port/eh-port.js" defer></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.4.0/port/eh-port.js" defer></script>
  * Markers (a link in the page text; the paragraph holding it is replaced):
  *   #eh-port:<page>/<n>  one of Demo F's interactive sections (port/pages/<page>.json)
  *   #eh-port:map         the interactive map (map/eh-map.js), reading the "Map stations" blog
@@ -153,7 +153,7 @@
 	if (window.MutationObserver) { new MutationObserver(function () { scan(); }).observe(document.documentElement, { childList: true, subtree: true }); }
 	// Pictures the importer could not copy into Squarespace: load Demo F's original by file name. Only a picture that
 	// failed to load is touched, so pictures Katie uploads herself are never changed.
-	var IMG_FALLBACK = 'https://demo-f.goodminded.org/wp-content/themes/theempoweredheart-theme/assets/images/';
+	var IMG_FALLBACK = 'https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.4.0/port/img/';
 	function repairImg(img) {
 		if (!img || img.tagName !== 'IMG' || img.__ehFixed) { return; }
 		var src = img.currentSrc || img.src || '';
