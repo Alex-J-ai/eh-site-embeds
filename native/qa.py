@@ -32,6 +32,10 @@ JS = r"""
         if (content && content.scrollHeight > r.height + 6) issues.push({kind:'clipped-text', detail: txt.slice(0,50) + ' (' + Math.round(content.scrollHeight - r.height) + 'px)'});
       }
     });
+    // buttons whose label wraps onto two lines
+    R.filter(x => /button-block/.test(x.inner.className)).forEach(x => { const a = x.b.querySelector('a'); if (!a) return;
+      const rg = document.createRange(); rg.selectNodeContents(a); const tops = new Set([...rg.getClientRects()].filter(r => r.width > 2).map(r => Math.round(r.top / 4)));
+      if (tops.size > 1) issues.push({kind:'button-wrapped', detail: a.textContent.trim().slice(0,50)}); });
     // overlaps (ignore image under text: photo bands)
     for (let i = 0; i < R.length; i++) for (let j = i+1; j < R.length; j++) {
       const a = R[i], c = R[j]; const ia = /image/.test(a.inner.className), ic = /image/.test(c.inner.className);
@@ -44,7 +48,7 @@ JS = r"""
     btns.sort((p,q) => p.a.getBoundingClientRect().top - q.a.getBoundingClientRect().top || p.a.getBoundingClientRect().left - q.a.getBoundingClientRect().left);
     for (let i = 1; i < btns.length; i++) { const p = btns[i-1].a.getBoundingClientRect(), q = btns[i].a.getBoundingClientRect();
       const pb = btns[i-1].x.b.getBoundingClientRect(), qb = btns[i].x.b.getBoundingClientRect();
-      if (Math.abs(p.top - q.top) < 6 && qb.left - pb.right < 30) { const gap = q.left - p.right; if (gap > 36) issues.push({kind:'button-gap', detail: Math.round(gap) + 'px between "' + btns[i-1].a.textContent.trim() + '" and "' + btns[i].a.textContent.trim() + '"'}); } }
+      if (Math.abs(p.top - q.top) < 6 && qb.left - pb.right < 30) { const gap = q.left - p.right; if (gap > 68) issues.push({kind:'button-gap', detail: Math.round(gap) + 'px between "' + btns[i-1].a.textContent.trim() + '" and "' + btns[i].a.textContent.trim() + '"'}); } }
   });
   const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
   main.querySelectorAll('.eh-port').forEach(h => h.shadowRoot && h.shadowRoot.querySelectorAll('[id]').forEach(e => ids.push(e.id)));

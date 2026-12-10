@@ -455,6 +455,7 @@ class Converter:
         if not k: return y
         m = re.search(r'--(\d)', ' '.join(cls(el)))
         n = int(m.group(1)) if m else (5 if len(k) == 5 else 3 if len(k) % 3 == 0 or len(k) > 4 else min(len(k), 4) if len(k) != 4 else 2)
+        if len(k) == 5 and n == 4: n = 5
         n = max(1, min(n, 5))
         cols = x1 - x0 + 1
         gap = 1

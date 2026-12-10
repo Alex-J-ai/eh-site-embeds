@@ -31,8 +31,9 @@ JS = r"""
         px = inner.scrollHeight || inner.getBoundingClientRect().height;
       }
       const rows = Math.max(1, Math.ceil((px + gap) / pitch - 0.08));
-      if (kind === 'button') { const a = b.querySelector('a'); const bw = a ? a.getBoundingClientRect().width : 0;
-        out[id] = [rows, Math.max(2, Math.ceil((bw + 4) / cpitch))]; }
+      if (kind === 'button') { const a = b.querySelector('a'); if (a) { a.style.whiteSpace = 'nowrap'; a.style.width = 'max-content'; }
+        const bw = a ? a.getBoundingClientRect().width : 0;
+        out[id] = [rows, Math.max(2, Math.ceil((bw + 14) / cpitch))]; }
       else out[id] = rows;
     });
   });
