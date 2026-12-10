@@ -1,6 +1,6 @@
-/*! Empowered Heart interactive sections v0.5.0 — Demo F's own sections and behaviour, mounted where a page has a
+/*! Empowered Heart interactive sections v0.5.1 — Demo F's own sections and behaviour, mounted where a page has a
  * marker link. Load once per site (Squarespace: Settings > Code Injection > Footer):
- *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.5.0/port/eh-port.js" defer></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.5.1/port/eh-port.js" defer></script>
  * Markers (a link in the page text; the paragraph holding it is replaced):
  *   #eh-port:<page>/<n>  one of Demo F's interactive sections (port/pages/<page>.json)
  *   #eh-port:map         the interactive map (map/eh-map.js), reading the "Map stations" blog
@@ -150,6 +150,8 @@
 		});
 	}
 	once('eh-port-fonts', function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + 'eh-fonts.css'; return l; });
+	// Course sign-up (Squarespace page content): nothing is connected yet
+	document.addEventListener('click', function (e) { var a = e.target && e.target.closest && e.target.closest('a[href="#course-signup"]'); if (!a) { return; } e.preventDefault(); say('Course sign-up isn\u2019t connected yet. Nothing was sent.'); }, true);
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', scan); } else { scan(); }
 	if (window.MutationObserver) { new MutationObserver(function () { scan(); }).observe(document.documentElement, { childList: true, subtree: true }); }
 })();
