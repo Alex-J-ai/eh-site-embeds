@@ -279,9 +279,9 @@ class Grid:
             m0 = my; my += mr
             maxy = max(maxy, y1)
             gc.append({"layout": {
-                "desktop": {"start": {"x": x0, "y": y0}, "end": {"x": x1, "y": y1}, "verticalAlignment": va,
+                "desktop": {"start": {"x": x0, "y": y0}, "end": {"x": max(x0, min(24, x1 - 1)), "y": max(y0, y1 - 1)}, "verticalAlignment": va,
                             "visible": True, "isLocked": False, "zIndex": z},
-                "mobile": {"start": {"x": 1, "y": m0}, "end": {"x": 8, "y": m0 + mr}, "verticalAlignment": va,
+                "mobile": {"start": {"x": 1, "y": m0}, "end": {"x": 8, "y": m0 + max(1, mr) - 1}, "verticalAlignment": va,
                            "visible": True, "isLocked": False, "zIndex": z}},
                 "content": {"value": b}})
             z += 1
