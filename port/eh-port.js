@@ -1,6 +1,6 @@
-/*! Empowered Heart interactive sections v0.6.3 — Demo F's own sections and behaviour, mounted where a page has a
+/*! Empowered Heart interactive sections v0.6.4 — Demo F's own sections and behaviour, mounted where a page has a
  * marker link. Load once per site (Squarespace: Settings > Code Injection > Footer):
- *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.6.3/port/eh-port.js" defer></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.6.4/port/eh-port.js" defer></script>
  * Markers (a link in the page text; the paragraph holding it is replaced):
  *   #eh-port:<page>/<n>  one of Demo F's interactive sections (port/pages/<page>.json)
  *   #eh-port:map         the interactive map (map/eh-map.js), reading the "Map stations" blog
@@ -90,6 +90,16 @@
 		root.addEventListener('submit', function (e) {
 			var f = e.target;
 			if (!f) { return; }
+			/* 0.6.4: Resource Library hero search hands the words to the live article list (Squarespace's Articles blog) */
+			if (f.hasAttribute('data-topic-search')) {
+				e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+				var q = (f.querySelector('input') || {}).value || '';
+				var lib = document.querySelector('[data-eh-library]');
+				var box = lib && (lib.querySelector('input[type=search],input[type=text]') || (lib.shadowRoot && lib.shadowRoot.querySelector('input[type=search],input[type=text]')));
+				if (box) { box.value = q; box.dispatchEvent(new Event('input', { bubbles: true })); box.dispatchEvent(new Event('change', { bubbles: true })); }
+				if (lib) { lib.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+				return;
+			}
 			var sub = f.hasAttribute('data-eh-subscribe');
 			if (!sub && (f.hasAttribute('data-demo-allow') || f.getAttribute('role') === 'search')) { return; }
 			e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
@@ -125,7 +135,9 @@
 				'.eh-wide .content-wrapper{padding:0!important;max-width:none!important;width:100%!important}' +
 				'.eh-wide .content,.eh-wide .sqs-layout,.eh-wide .fluid-engine{width:100%!important;max-width:none!important}' +
 				'.eh-wide .sqs-row{margin:0!important}.eh-wide .sqs-col-12,.eh-wide .sqs-block{padding:0!important}' +
-				'.eh-wide .sqs-html-content{max-width:none!important}.eh-port,[data-eh-map]{display:block;width:100%}';
+				'.eh-wide .sqs-html-content{max-width:none!important}.eh-port,[data-eh-map]{display:block;width:100%}' +
+				/* 0.6.4: blocks in the same section that are not Demo F markup (e.g. the live article list) keep side margins */
+				'.eh-wide .sqs-block:not(:has(.eh-port)){padding-left:var(--sqs-site-gutter,4vw)!important;padding-right:var(--sqs-site-gutter,4vw)!important}';
 			return st;
 		});
 	}

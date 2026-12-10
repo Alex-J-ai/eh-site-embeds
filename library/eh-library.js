@@ -1,4 +1,4 @@
-/*! Empowered Heart Resource Library filters v0.1.1 — embeds in any page (built for Squarespace code blocks).
+/*! Empowered Heart Resource Library filters v0.1.0 — embeds in any page (built for Squarespace code blocks).
  * <div data-eh-library data-collection="/resource-library"></div><script src=".../eh-library.js" defer></script>
  * Reads the Squarespace collection (blog) through its own feed (?format=json, all pages). Each entry's
  * categories are its topics; tags written as "Audience: Hosts" or "Format: Video" become their own filters
@@ -25,10 +25,8 @@
 		'.morebtn{display:flex;justify-content:center;margin-top:22px}.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}' +
 		'.empty{margin:0;padding:18px;border:1px dashed var(--line);border-radius:14px;background:var(--panel-bg)}' +
 		'@container (max-width:560px){.bar{grid-template-columns:1fr}}';
-	/* Squarespace's feed returns category and tag names HTML-escaped ("Patterns &amp; reactions") */
-	function dec(s) { return String(s == null ? '' : s).replace(/&(amp|lt|gt|quot|#39|#x27|apos);/g, function (m, e) { return { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#x27': "'", apos: "'" }[e]; }); }
 	function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-	function text(html) { var d = document.createElement('div'); d.innerHTML = String(html || ''); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+	function text(html) { var d = document.createElement('div'); d.innerHTML = String(html || ''); var t = d.textContent || ''; if (/&#?\w+;/.test(t)) { d.innerHTML = t.replace(/</g, '&lt;'); t = d.textContent || ''; } return t.replace(/\s+/g, ' ').trim(); }  /* v0.2.3: some imported excerpts were escaped twice */
 	function feed(col) {
 		var items = [];
 		function page(url) {
@@ -54,10 +52,9 @@
 		feed(col).then(function (items) {
 			all = items.map(function (it) {
 				var facets = {}, loose = [];
-				var cats = (it.categories || []).map(dec), tags = (it.tags || []).map(dec);
-				tags.forEach(function (t) { var m = String(t).match(/^\s*([^:]+?)\s*:\s*(.+)$/); if (m) { (facets[m[1]] = facets[m[1]] || []).push(m[2]); } else { loose.push(t); } });
+				(it.tags || []).forEach(function (t) { var m = String(t).match(/^\s*([^:]+?)\s*:\s*(.+)$/); if (m) { (facets[m[1]] = facets[m[1]] || []).push(m[2]); } else { loose.push(t); } });
 				return { title: it.title || '', url: it.fullUrl || '#', ex: text(it.excerpt) || text(it.body).slice(0, 220), img: it.assetUrl ? it.assetUrl + (it.assetUrl.indexOf('?') < 0 ? '?format=500w' : '') : '',
-					topics: cats, facets: facets, loose: loose, hay: ((it.title || '') + ' ' + text(it.excerpt) + ' ' + cats.join(' ') + ' ' + tags.join(' ')).toLowerCase() };
+					topics: it.categories || [], facets: facets, loose: loose, hay: ((it.title || '') + ' ' + text(it.excerpt) + ' ' + (it.categories || []).join(' ') + ' ' + (it.tags || []).join(' ')).toLowerCase() };
 			});
 			var topics = uniq(all.reduce(function (a, o) { return a.concat(o.topics); }, []));
 			if (topics.length) { groups.Topic = topics; }
