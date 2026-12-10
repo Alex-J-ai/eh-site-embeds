@@ -18,8 +18,7 @@ OUT = os.path.join(ROOT, 'dist')
 os.makedirs(OUT, exist_ok=True)
 
 INTER_TAGS = {'form', 'button', 'select', 'input', 'textarea', 'audio', 'video', 'dialog', 'iframe', 'canvas', 'slot'}
-DROP_CLASSES = {'comp-tools', 'toc', 'print-only', 'screen-reader-text', 'hero-caption', 'quote-mark',
-                'sequence', 'comp-suggest', 'comp-plan', 'deeper__play'}
+DROP_CLASSES = {'print-only', 'screen-reader-text', 'hero-caption', 'quote-mark', 'comp-plan', 'deeper__play'}
 GRID_RX = re.compile(r'(grid|cards|cols|statrow|offer-grid|testi|deeper-grid|eco-cards|ways|tiles|steps|list-grid)')
 SPLIT_CLASSES = {'split', 'hero-grid', 'hero-home-grid', 'band-row', 'two-col', 'cycle'}
 CARD_RX = re.compile(r'(card|offer|stat|concept|deeper|tile|testi|quote|step|way|path)')
@@ -38,7 +37,7 @@ def is_interactive(el):
         if x.name in INTER_TAGS:
             # a lone print/copy helper button inside dropped tools is ignored above
             return True
-        if any(a.startswith('data-') and a not in ('data-u', 'data-rv', 'data-rv-href', 'data-demo-message', 'data-eh-map')
+        if any(a.startswith('data-') and a not in ('data-u', 'data-rv', 'data-rv-href', 'data-demo-message', 'data-eh-map', 'data-comp')
                for a in x.attrs):
             return True
         if x.name == 'details':
@@ -62,6 +61,8 @@ def de_inert(el):
                 if a in INERT_ATTRS: del x[a]
 
 def prune(el):
+    for x in [y for at in ('data-print-page', 'data-share-link', 'data-print-section', 'data-copy') for y in el.find_all(attrs={at: True})]:
+        x.decompose()
     for x in el.find_all(True):
         if x.attrs is not None and cls(x) & DROP_CLASSES: x.decompose()
     for x in el.find_all(['script', 'style', 'svg', 'noscript']):
@@ -142,10 +143,13 @@ def rich(el, center=False):
         return ['<blockquote><p style="white-space:pre-wrap;">%s</p></blockquote>' % t] if t else []
     if n == 'dl':
         out = []
-        for d in el.find_all(['div'], recursive=False) or [el]:
-            dt, dd = d.find('dt'), d.find('dd')
-            if dt and dd: out.append(P % ('', '<strong>%s</strong> %s' % (inline(dt).strip(), inline(dd).strip())))
-        return out
+        for dt in el.find_all('dt'):
+            out.append(P % ('', '<strong>%s</strong>' % inline(dt).strip()))
+            sib = dt.find_next_sibling()
+            while sib is not None and sib.name == 'dd':
+                out += [x for x in rich(sib) if x] if sib.find(['p', 'ul', 'ol']) else [P % ('', inline(sib).strip())]
+                sib = sib.find_next_sibling()
+        return [x for x in out if x]
     if n == 'details':
         out = []
         s = el.find('summary')
@@ -157,12 +161,17 @@ def rich(el, center=False):
         t = inline(el).strip()
         if not t: return []
         if n == 'a':
+            kids = [c for c in el.children if isinstance(c, Tag)]
+            if len(kids) >= 2 and all(c.name in ('span', 'b', 'strong', 'em', 'small', 'p', 'h3', 'h4') for c in kids):
+                return blocky(el, center)
             return [P % ('', '<a href="%s">%s</a>' % (H.escape(el.get('href') or '#'), t))]
         return [para(el, center)]
     # generic container: recurse into block children; text-only divs become paragraphs
     blocks = [c for c in el.children if isinstance(c, Tag)]
     if not blocks or all(c.name in ('a', 'strong', 'em', 'span', 'br', 'small', 'b', 'i', 'time') for c in blocks):
         if el.find(['p', 'h1', 'h2', 'h3', 'h4', 'ul', 'ol']) is None:
+            if len([c for c in blocks if c.name in ('span', 'b', 'strong')]) >= 2 and not el.find(string=lambda x: isinstance(x, NavigableString) and x.parent is el and x.strip()):
+                return blocky(el, center)
             return [para(el, center)]
     out = []
     for c in el.children:
@@ -172,6 +181,26 @@ def rich(el, center=False):
         elif isinstance(c, Tag):
             out += rich(c, center)
     return [x for x in out if x]
+
+def blocky(el, center=False):
+    """<a|div><span class=k>Label</span><b>Title</b><span>Text</span></a|div> -> separate paragraphs."""
+    href = el.get('href') if el.name == 'a' else None
+    out = []
+    for c in el.children:
+        if not isinstance(c, Tag):
+            t = str(c).strip()
+            if t: out.append(P % ('', H.escape(t)))
+            continue
+        t = inline(c).strip()
+        if not t: continue
+        if c.name in ('b', 'strong', 'h3', 'h4'):
+            tt = '<a href="%s">%s</a>' % (H.escape(href), t) if href else t
+            out.append(HD % (3, 'text-align:center;' if center else '', tt, 3))
+        elif cls(c) & EYEBROW or (not out and c.name == 'span' and len(t) < 40):
+            out.append(para(c, center, 'eyebrow'))
+        else:
+            out.append(para(c, center))
+    return out
 
 # ---------- height estimates (grid rows) ----------
 DESK_W = 1340  # content width px at 1440
@@ -446,7 +475,13 @@ class Converter:
         x0, x1 = (1, 24)
         if cls(wrap) & {'article-layout'}:
             art = wrap.find('article') or wrap
-            y = self.flow(g, art, 4, 21, 1)
+            toc = wrap.find(class_='toc')
+            if toc is not None:
+                hs = rich(toc)
+                g.put(text_block(hs), 1, 6, 1, est_rows(hs, 5), est_rows(hs, 8, True))
+                y = self.flow(g, art, 8, 24, 1)
+            else:
+                y = self.flow(g, art, 4, 21, 1)
         elif 'photo-band' in cc:
             y = 1
             img = sec.find('img', recursive=False)
