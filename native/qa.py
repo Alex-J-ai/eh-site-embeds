@@ -1,0 +1,113 @@
+"""Site QA for the Squarespace build (GoodMinded). Every page, 1440 and 390.
+Checks: broken links/buttons, missing in-page anchors, orphan symbols, underlined headings in cards,
+uneven button gaps, overlapping blocks, clipped text, sideways scroll, empty blocks.
+Usage: python3 qa.py out.json url1 url2 ...   -> report json + qa-report.txt"""
+import asyncio, json, sys, re, urllib.parse
+from playwright.async_api import async_playwright
+SQ = 'https://primrose-apple-9a47.squarespace.com'
+JS = r"""
+() => {
+  const issues = []; const links = [];
+  const main = document.querySelector('main') || document.body;
+  const vis = e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+  // links + buttons (native blocks, embedded sections' shadow roots too)
+  const collect = (root, where) => root.querySelectorAll('a[href]').forEach(a => { if (!vis(a)) return; links.push({href: a.getAttribute('href'), text: (a.textContent||'').trim().slice(0,60), where}); });
+  collect(main, 'page');
+  main.querySelectorAll('.eh-port').forEach(h => h.shadowRoot && collect(h.shadowRoot, 'embedded'));
+  if (document.documentElement.scrollWidth > innerWidth + 2) issues.push({kind:'sideways-scroll', detail: document.documentElement.scrollWidth});
+  document.querySelectorAll('.fluid-engine').forEach(fe => {
+    if (fe.offsetParent === null) return;
+    const blocks = [...fe.querySelectorAll(':scope > .fe-block')].filter(vis);
+    const R = blocks.map(b => ({b, r: b.getBoundingClientRect(), inner: b.firstElementChild}));
+    R.forEach(({b, r, inner}) => {
+      const cls = inner ? inner.className : '';
+      const txt = (b.innerText || '').trim();
+      const sec = (b.closest('section') || {}).id || '';
+      if (/html-block/.test(cls)) {
+        if (!txt) issues.push({kind:'empty-text-block', detail: sec});
+        b.querySelectorAll('p,h1,h2,h3,h4').forEach(p => { const t = (p.innerText||'').trim(); if (t && /^[←-⇿→➜›»>\-–—•·✦✺]+$/.test(t)) issues.push({kind:'orphan-symbol', detail: t + ' near: ' + txt.slice(0,50)}); });
+        const bg = getComputedStyle(inner.querySelector('.sqs-block-content') || inner).backgroundColor;
+        b.querySelectorAll('h1 a,h2 a,h3 a,h4 a').forEach(a => { if (getComputedStyle(a).textDecorationLine.includes('underline')) issues.push({kind:'underlined-heading-link', detail: a.textContent.trim().slice(0,50)}); });
+        const content = b.querySelector('.sqs-html-content');
+        if (content && content.scrollHeight > r.height + 6) issues.push({kind:'clipped-text', detail: txt.slice(0,50) + ' (' + Math.round(content.scrollHeight - r.height) + 'px)'});
+      }
+    });
+    // overlaps (ignore image under text: photo bands)
+    for (let i = 0; i < R.length; i++) for (let j = i+1; j < R.length; j++) {
+      const a = R[i], c = R[j]; const ia = /image/.test(a.inner.className), ic = /image/.test(c.inner.className);
+      if (ia !== ic) continue;
+      const ox = Math.min(a.r.right, c.r.right) - Math.max(a.r.left, c.r.left), oy = Math.min(a.r.bottom, c.r.bottom) - Math.max(a.r.top, c.r.top);
+      if (ox > 4 && oy > 4) issues.push({kind:'overlap', detail: (a.b.innerText||'img').trim().slice(0,30) + ' / ' + (c.b.innerText||'img').trim().slice(0,30)});
+    }
+    // button rows: gaps between visible buttons on one line
+    const btns = R.filter(x => /button-block/.test(x.inner.className)).map(x => ({x, a: x.b.querySelector('a')})).filter(x => x.a);
+    btns.sort((p,q) => p.a.getBoundingClientRect().top - q.a.getBoundingClientRect().top || p.a.getBoundingClientRect().left - q.a.getBoundingClientRect().left);
+    for (let i = 1; i < btns.length; i++) { const p = btns[i-1].a.getBoundingClientRect(), q = btns[i].a.getBoundingClientRect();
+      const pb = btns[i-1].x.b.getBoundingClientRect(), qb = btns[i].x.b.getBoundingClientRect();
+      if (Math.abs(p.top - q.top) < 6 && qb.left - pb.right < 30) { const gap = q.left - p.right; if (gap > 36) issues.push({kind:'button-gap', detail: Math.round(gap) + 'px between "' + btns[i-1].a.textContent.trim() + '" and "' + btns[i].a.textContent.trim() + '"'}); } }
+  });
+  const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
+  main.querySelectorAll('.eh-port').forEach(h => h.shadowRoot && h.shadowRoot.querySelectorAll('[id]').forEach(e => ids.push(e.id)));
+  return {issues, links, ids};
+}
+"""
+async def main(out, urls):
+    report = {}; status = {}
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); sem = asyncio.Semaphore(4)
+        ctx = await b.new_context()
+        async def check(path):
+            if path in status: return status[path]
+            status[path] = None
+            try:
+                r = await ctx.request.get(SQ + path, max_redirects=5, timeout=30000)
+                status[path] = r.status
+            except Exception as e:
+                status[path] = 'err'
+            return status[path]
+        async def one(url):
+            async with sem:
+                res = {'issues': [], 'links': []}
+                for w in (1440, 390):
+                    pg = await ctx.new_page(); await pg.set_viewport_size({'width': w, 'height': 900})
+                    await pg.goto(SQ + '/' + url, wait_until='networkidle', timeout=60000)
+                    await pg.evaluate("window.scrollTo(0, document.body.scrollHeight)"); await pg.wait_for_timeout(1500)
+                    await pg.evaluate("window.scrollTo(0, 0)"); await pg.wait_for_timeout(300)
+                    r = await pg.evaluate(JS)
+                    for i in r['issues']: i['w'] = w; res['issues'].append(i)
+                    if w == 1440: res['links'] = r['links']; res['ids'] = r['ids']
+                    await pg.close()
+                report[url] = res; print(url, len(res['issues']), flush=True)
+        await asyncio.gather(*(one(u) for u in urls))
+        # link checks
+        for url, res in report.items():
+            for l in res['links']:
+                h = (l['href'] or '').strip()
+                if not h or h.startswith(('mailto:', 'tel:', 'sms:', 'javascript:')) or '#eh-inert' in h or '#eh-port' in h: continue
+                if h.startswith('#'):
+                    if h == '#' : res['issues'].append({'kind': 'dead-link', 'detail': '"%s" -> #' % l['text'], 'w': 1440})
+                    elif h[1:] not in res['ids']: res['issues'].append({'kind': 'missing-anchor', 'detail': '"%s" -> %s' % (l['text'], h), 'w': 1440})
+                    continue
+                u = urllib.parse.urlparse(h)
+                if u.netloc and 'primrose-apple' not in u.netloc:
+                    continue  # external: reported separately below
+                path = u.path or '/'
+                if u.query: path += '?' + u.query
+                st = await check(path)
+                if st != 200: res['issues'].append({'kind': 'broken-link', 'detail': '"%s" -> %s (%s)' % (l['text'], h, st), 'w': 1440})
+                if u.fragment and u.path.rstrip('/') == ('/' + url).rstrip('/') and u.fragment not in res['ids']:
+                    res['issues'].append({'kind': 'missing-anchor', 'detail': '"%s" -> %s' % (l['text'], h), 'w': 1440})
+        await b.close()
+    json.dump(report, open(out, 'w'))
+    kinds = {}
+    lines = []
+    for url, res in sorted(report.items()):
+        seen = set()
+        for i in res['issues']:
+            key = (i['kind'], i['detail'])
+            if key in seen: continue
+            seen.add(key); kinds[i['kind']] = kinds.get(i['kind'], 0) + 1
+            lines.append('%-28s %-24s %s' % (url, i['kind'], i['detail']))
+    open('qa-report.txt', 'w').write('\n'.join(lines))
+    print('TOTAL', kinds)
+asyncio.run(main(sys.argv[1], sys.argv[2:]))

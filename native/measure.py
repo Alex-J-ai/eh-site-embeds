@@ -11,6 +11,9 @@ JS = r"""
     const cs = getComputedStyle(fe);
     const row = parseFloat(cs.gridTemplateRows.split(' ')[0]) || 28; const gap = parseFloat(cs.rowGap) || 11;
     const pitch = row + gap;
+    const cols = cs.gridTemplateColumns.split(' ').map(parseFloat).filter(x => x > 0);
+    const sorted = [...cols].sort((a,b)=>a-b); const colW = sorted[Math.floor(sorted.length/2)] || 40;
+    const cgap = parseFloat(cs.columnGap) || 11; const cpitch = colW + cgap;
     const blocks = [...fe.querySelectorAll(':scope > .fe-block')];
     // let every block shrink to its content
     blocks.forEach(b => { b.style.gridRowEnd = 'span 1'; b.style.alignSelf = 'start'; b.style.height = 'auto';
@@ -27,7 +30,10 @@ JS = r"""
       } else {
         px = inner.scrollHeight || inner.getBoundingClientRect().height;
       }
-      out[id] = Math.max(1, Math.ceil((px + gap) / pitch - 0.08));
+      const rows = Math.max(1, Math.ceil((px + gap) / pitch - 0.08));
+      if (kind === 'button') { const a = b.querySelector('a'); const bw = a ? a.getBoundingClientRect().width : 0;
+        out[id] = [rows, Math.max(2, Math.ceil((bw + 4) / cpitch))]; }
+      else out[id] = rows;
     });
   });
   return out;
@@ -50,7 +56,9 @@ async def main(urls):
                 await pg.evaluate("window.scrollTo(0, 0)"); await pg.wait_for_timeout(400)
                 r[w] = await pg.evaluate(JS)
                 await pg.close()
-            res[url] = {k: [r[1440].get(k, 1), r[390].get(k, 1)] for k in set(r[1440]) | set(r[390])}
+            def rv(v): return v[0] if isinstance(v, list) else v
+            def cv(v): return v[1] if isinstance(v, list) else 0
+            res[url] = {k: [rv(r[1440].get(k, 1)), rv(r[390].get(k, 1)), cv(r[1440].get(k, 0))] for k in set(r[1440]) | set(r[390])}
             print(url, len(res[url]), flush=True)
         sem = asyncio.Semaphore(4)
         async def guarded(u):

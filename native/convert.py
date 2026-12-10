@@ -638,7 +638,7 @@ def convert(slug):
                 if sec.name == 'dialog' and cv.markers:
                     last = str(len(cv.markers)); cv.markers[last] += str(sec); continue
                 for a in sec.find_all('a', href='#'):
-                    if a.has_attr('data-eh-host-account') or a.has_attr('data-real-href'): a['data-demo-inert'] = ''
+                    if a.has_attr('data-eh-host-account') or a.has_attr('data-real-href'): a['data-demo-inert'] = ''; a['href'] = '#eh-inert'
                 sections.append(cv.marker_section(str(sec), theme_for(sec), top_anchor(sec)))
                 cv.report.append('marker: %s.%s' % (sec.name, '.'.join(cls(sec))))
                 continue
