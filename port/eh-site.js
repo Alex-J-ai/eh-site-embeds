@@ -10,7 +10,7 @@ try{
 		'/book-clubs/': { invite: '/book-clubs/host-a-book-club/#invitation', host: '/book-clubs/host-a-book-club/', bundles: '/book-clubs/host-a-book-club/#bundles', guides: '/book-clubs/host-a-book-club/#guides' },
 		'/outdoors/': { plan: '/outdoors/host/#plan', 'first-walk': '/outdoors/host/#first-walk', ways: '/outdoors/host/#ways', bundle: '/outdoors/host/#bundle', start: '/outdoors/host/#start', leaders: '/outdoors/host/#plan', maps: '/outdoors/host/#maps' },
 		'/groups/': { account: '/book-clubs/host-a-book-club/#kit', 'host-support': '/for-leaders/#host-support' },
-		'/find-near-you/': { invite: '/book-clubs/host-workspace/#invite', list: '/book-clubs/host-workspace/#list' },
+		'/book-clubs/': { invite: '/book-clubs/host-workspace/#invite', list: '/book-clubs/host-workspace/#list' },
 		'/foundation/': { 'how-it-fits': '/foundation/#work' },
 		'/for-leaders/': { professional: '/facilitator-hub/become-a-facilitator/#professional' },
 		'/': { 'ways-in': '/#find-your-place', 'find-your-path': '/#find-your-place' },
@@ -1767,7 +1767,7 @@ try{
 		var ch = g.reading ? PCH[g.reading - 1] : null;
 		return '<b>Next meeting:</b> ' + w + '<br>' + (ch ? 'Now reading Chapter ' + ch[0] + ': ' + ch[2] + (g.welcome ? ' · <em>new members welcome</em>' : ' · full for now') : 'Starts with Chapter 1 · <em>new members welcome</em>');
 	}
-	var findUrl = (function () { var a = $('[data-finder-all]') || $('a[href*="find-a-book-club"]'); return a ? a.getAttribute('href').split('?')[0].split('#')[0] : '/find-near-you/'; })();
+	var findUrl = (function () { var a = $('[data-finder-all]') || $('a[href*="find-a-book-club"]'); return a ? a.getAttribute('href').split('?')[0].split('#')[0] : '/book-clubs/'; })();
 	var CAL = (document.querySelector('[data-near]') ? location.pathname : findUrl) + '?show=events';
 	function card(g, mini, opts) {
 		var dist = g._d != null ? '<span class="club-dist">' + (g._d < 1 ? 'Under a mile' : Math.round(g._d) + ' mi') + ' away</span>' : '';
