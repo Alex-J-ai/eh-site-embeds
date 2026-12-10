@@ -104,9 +104,12 @@ def inline(el):
     s = ''.join(out)
     return re.sub(r'\s+', ' ', s)
 
+SYMBOLS = re.compile(r'^[\u2190-\u21ff\u279c\u203a\u00bb>\-\u2013\u2014\u2022\u00b7\u2726\u273a\u2735\u2736\s]+$')
+
 def para(el, center=False, kind=None):
     t = inline(el).strip()
     if not t: return ''
+    if SYMBOLS.match(re.sub(r'<[^>]+>', '', t)): return ''
     if re.fullmatch(r'\d{1,2}', re.sub(r'<[^>]+>', '', t).strip()):
         kind = 'eyebrow'; t = re.sub(r'<[^>]+>', '', t).strip().zfill(2)
     c = cls(el)
@@ -199,7 +202,7 @@ def blocky(el, center=False):
             if t: out.append(P % ('', H.escape(t)))
             continue
         t = inline(c).strip()
-        if not t: continue
+        if not t or SYMBOLS.match(re.sub(r'<[^>]+>', '', t)): continue
         if c.name in ('b', 'strong', 'h3', 'h4'):
             tt = '<a href="%s">%s</a>' % (H.escape(href), t) if href else t
             out.append(HD % (3, 'text-align:center;' if center else '', tt, 3))
@@ -300,9 +303,9 @@ class Grid:
             z += 1
         return gc, maxy, my
 
-def section_json(gc, drows, mrows, theme):
+def section_json(gc, drows, mrows, theme, anchor=None):
     sid = oid()
-    return {"sectionName": "FLUID_ENGINE", "id": sid, "isCloneable": False,
+    d = {"sectionName": "FLUID_ENGINE", "id": sid, "isCloneable": False,
             "video": {"playbackSpeed": 1, "filter": 1, "filterStrength": 0, "zoom": 0},
             "styles": {"backgroundWidth": "background-width--full-bleed", "imageOverlayOpacity": 0.15,
                        "sectionHeight": "section-height--small", "customSectionHeight": 1,
@@ -316,6 +319,8 @@ def section_json(gc, drows, mrows, theme):
                 "breakpointSettings": {"desktop": {"rows": max(drows, 2), "columns": 24, "rowSize": {"unit": "vw", "value": 2}},
                                        "mobile": {"rows": max(mrows, 2), "columns": 8, "rowSize": {"unit": "vw", "value": 6}}}},
                 "gridContents": gc}}
+    if anchor: d['customId'] = anchor
+    return d
 
 def theme_for(sec):
     c = cls(sec)
@@ -395,20 +400,20 @@ class Converter:
         return g.put(image_block(u, img.get('alt', ''), mask), x0, x1 + 1, y, rows, mrows)
 
     def buttons(self, g, row, x0, x1, y, center=False, only=None):
-        bw = lambda a: max(3, min(9, math.ceil((len(a.get_text(' ', strip=True)) * 8.5 + 64) / 56)))
+        bw = lambda a: max(3, min(9, math.ceil((len(a.get_text(' ', strip=True)) * 8.2 + 48) / 56)))
         links = only or [a for a in row.find_all('a') if a.get_text(strip=True)]
         btns = [a for a in links if 'btn' in cls(a) and not (cls(a) & {'minor'})]
         rest = [a for a in links if a not in btns]
         x = x0
         if center and btns:
-            total = sum(bw(a) + 1 for a in btns)
+            total = sum(bw(a) for a in btns)
             x = max(x0, x0 + (x1 - x0 + 1 - total) // 2)
         ny = y
         for a in btns:
             t = a.get_text(' ', strip=True); w = bw(a)
             if x + w - 1 > x1: x = x0; y = ny
             ny = max(ny, g.put(button_block(t, a.get('href') or '#', 'center' if center else 'left'), x, x + w, y, 2, 2, 'center'))
-            x += w + 1
+            x += w
         y = ny if btns else y
         if rest:
             hs = [P % (' style="text-align:center;"' if center else '', ' · '.join('<a href="%s">%s</a>' % (H.escape(a.get('href') or '#'), inline(a).strip()) for a in rest))]
@@ -494,14 +499,7 @@ class Converter:
         center = bool(wrap.find(class_='center', recursive=False)) and len(list(wrap.children)) <= 3
         x0, x1 = (1, 24)
         if cls(wrap) & {'article-layout'}:
-            art = wrap.find('article') or wrap
-            toc = wrap.find(class_='toc')
-            if toc is not None:
-                hs = rich(toc)
-                g.put(text_block(hs), 1, 6, 1, est_rows(hs, 5), est_rows(hs, 8, True))
-                y = self.flow(g, art, 8, 24, 1)
-            else:
-                y = self.flow(g, art, 4, 21, 1)
+            return self.article(wrap)
         elif 'photo-band' in cc or ('band' in ' '.join(cc) and sec.find('img', recursive=False) is not None):
             # picture behind, words in front (Fluid Engine allows overlapping blocks)
             theme = 'dark'
@@ -532,15 +530,37 @@ class Converter:
             y = self.flow(g, wrap, x0, x1, 1, center)
         gc, drows, mrows = g.build()
         if not gc: return None
-        return section_json(gc, drows + 2, mrows + 1, theme)
+        return section_json(gc, drows + 2, mrows + 1, theme, top_anchor(sec))
 
-    def marker_section(self, html, theme='white'):
+    def article(self, wrap):
+        """Station teaching: contents column + one native section per anchored part."""
+        art = wrap.find('article') or wrap
+        toc = wrap.find(class_='toc')
+        chunks = [[None, []]]
+        for c in art.children:
+            if not isinstance(c, Tag): continue
+            if c.get('id'): chunks.append([c['id'], [c]])
+            else: chunks[-1][1].append(c)
+        out = []
+        for i, (anchor, els) in enumerate(chunks):
+            if not els and not (i == 0 and toc is not None): continue
+            g = Grid(); y = 1
+            if i == 0 and toc is not None:
+                hs = rich(toc); g.put(text_block(hs), 1, 6, 1, est_rows(hs, 5), est_rows(hs, 8, True))
+            holder = BeautifulSoup('<div></div>', 'html.parser').div
+            for e in els: holder.append(copy.copy(e))
+            y = self.flow(g, holder, 8, 24, 1)
+            gc, drows, mrows = g.build()
+            if gc: out.append(section_json(gc, drows + 2, mrows + 1, 'white', anchor))
+        return out
+
+    def marker_section(self, html, theme='white', anchor=None):
         n = str(len(self.markers) + 1)
         self.markers[n] = html
         h = [P % ('', '<a href="#eh-port:nat-%s/%s">Interactive section</a>' % (self.slug, n))]
         g = Grid(); g.put(text_block(h), 1, 25, 0, 1, 1)
         gc, d, m = g.build()
-        return section_json(gc, 2, 2, theme)
+        return section_json(gc, 2, 2, theme, anchor)
 
 CATS = {'self': 'Self-understanding', 'compassion': 'Self-compassion', 'relationships': 'Relationships',
         'patterns': 'Patterns & reactions', 'change': 'Life changes'}
@@ -556,6 +576,52 @@ def relink(soup):
         elif h.startswith('/resource-library?'):
             a['href'] = '/resource-library'
 
+def top_anchor(top):
+    if top.get('id'): return top['id']
+    x = top.find(id=True)
+    return x['id'] if x is not None else None
+
+_AMAPS = {}
+def anchor_map(slug):
+    """element id -> the id of the native section that will carry it."""
+    if slug in _AMAPS: return _AMAPS[slug]
+    amap = {}
+    try:
+        src = json.load(open(os.path.join(PAGES, slug + '.json')))
+    except Exception:
+        _AMAPS[slug] = amap; return amap
+    for h in src['frags'].values():
+        soup = BeautifulSoup(h, 'html.parser')
+        for top in [t for t in soup.children if isinstance(t, Tag)]:
+            tid = top_anchor(top)
+            if 'article-layout' in cls(top) and not is_interactive(top):
+                art = top.find('article') or top
+                cur = None
+                for c in art.children:
+                    if not isinstance(c, Tag): continue
+                    if c.get('id'): cur = c['id']
+                    for x in [c] + c.find_all(id=True):
+                        if x.get('id') and cur: amap[x['id']] = cur
+                continue
+            if tid:
+                for x in [y for y in [top] + top.find_all(id=True) if y.get('id')]: amap[x['id']] = tid
+    _AMAPS[slug] = amap
+    return amap
+
+def anchor_relink(soup, slug):
+    from urllib.parse import urlparse
+    for a in soup.find_all('a', href=True):
+        h = a['href']
+        if h.startswith('#') and len(h) > 1 and not h.startswith(('#eh-', '#course-signup')):
+            m = anchor_map(slug)
+            if h[1:] in m: a['href'] = '#' + m[h[1:]]
+            else: a['href'] = '#'  # becomes a plain link target-less; flagged by QA
+        elif h.startswith('/') and '#' in h:
+            path, frag = h.split('#', 1)
+            tslug = path.strip('/').split('?')[0] or 'home'
+            m = anchor_map(tslug)
+            a['href'] = path + ('#' + m[frag] if frag in m else '')
+
 def convert(slug):
     _SEED[0], _SEED[1] = slug, 0
     src = json.load(open(os.path.join(PAGES, slug + '.json')))
@@ -564,17 +630,21 @@ def convert(slug):
     for k, h in src['frags'].items():
         soup = BeautifulSoup(h, 'html.parser')
         relink(soup)
+        anchor_relink(soup, slug)
         tops = [t for t in soup.children if isinstance(t, Tag)]
         for sec in tops:
             if sec.name == 'dialog' or (sec.name in ('section', 'div', 'aside') and is_interactive(sec)):
                 # keep dialogs with the previous marker so their opener and dialog share one frag
                 if sec.name == 'dialog' and cv.markers:
                     last = str(len(cv.markers)); cv.markers[last] += str(sec); continue
-                sections.append(cv.marker_section(str(sec), theme_for(sec)))
+                for a in sec.find_all('a', href='#'):
+                    if a.has_attr('data-eh-host-account') or a.has_attr('data-real-href'): a['data-demo-inert'] = ''
+                sections.append(cv.marker_section(str(sec), theme_for(sec), top_anchor(sec)))
                 cv.report.append('marker: %s.%s' % (sec.name, '.'.join(cls(sec))))
                 continue
             s = cv.section(sec)
-            if s: sections.append(s)
+            if isinstance(s, list): sections.extend(s)
+            elif s: sections.append(s)
     plan = {"slug": slug, "sections": sections, "assets": sorted(set(cv.assets)), "report": cv.report}
     json.dump(plan, open(os.path.join(OUT, slug + '.json'), 'w'))
     if cv.markers:
