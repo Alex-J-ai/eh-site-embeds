@@ -21,12 +21,17 @@ INTER_TAGS = {'form', 'button', 'select', 'input', 'textarea', 'audio', 'video',
 DROP_CLASSES = {'print-only', 'screen-reader-text', 'hero-caption', 'quote-mark', 'comp-plan', 'deeper__play'}
 GRID_RX = re.compile(r'(grid|cards|cols|statrow|offer-grid|testi|deeper-grid|eco-cards|ways|tiles|steps|list-grid)')
 SPLIT_CLASSES = {'split', 'hero-grid', 'hero-home-grid', 'band-row', 'two-col', 'cycle'}
-CARD_RX = re.compile(r'(card|offer|stat|concept|deeper|tile|testi|quote|step|way|path)')
+CARD_RX = re.compile(r'(card|offer|stat|concept|deeper|tile|testi|quote|step|way|path|route|item|link)')
 EYEBROW = {'eyebrow', 'labelcaps', 'section-num', 'crumb', 'deeper__k', 'practice__top', 'qrow__kind', 'chap__phase', 'meta'}
 SMALL = {'small', 'muted', 'toc-note', 'comp-src', 'cite', 'desc', 'session-meta'}
 LARGE = {'lede', 'lead', 'station-sub', 'comp-glance__sum', 'hero-quote'}
 
-def oid(n=24): return secrets.token_hex(n // 2)
+import hashlib
+_SEED = ['', 0]
+def oid(n=24):
+    """Stable ids (same page + same position -> same id), so measurements survive a rebuild."""
+    _SEED[1] += 1
+    return hashlib.md5(('%s:%d' % (_SEED[0], _SEED[1])).encode()).hexdigest()[:n]
 
 def cls(el): return set(el.get('class', [])) if isinstance(el, Tag) else set()
 
@@ -552,6 +557,7 @@ def relink(soup):
             a['href'] = '/resource-library'
 
 def convert(slug):
+    _SEED[0], _SEED[1] = slug, 0
     src = json.load(open(os.path.join(PAGES, slug + '.json')))
     cv = Converter(slug)
     sections = []
