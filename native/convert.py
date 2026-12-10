@@ -528,12 +528,27 @@ class Converter:
         gc, d, m = g.build()
         return section_json(gc, 2, 2, theme)
 
+CATS = {'self': 'Self-understanding', 'compassion': 'Self-compassion', 'relationships': 'Relationships',
+        'patterns': 'Patterns & reactions', 'change': 'Life changes'}
+
+def relink(soup):
+    """Links into Demo F's live library filters -> Squarespace's own Articles category pages."""
+    from urllib.parse import quote_plus
+    for a in soup.find_all('a', href=True):
+        h = a['href']
+        m = re.match(r'^/resource-library\?topic=([a-z]+)', h)
+        if m and m.group(1) in CATS:
+            a['href'] = '/articles?category=' + quote_plus(CATS[m.group(1)])
+        elif h.startswith('/resource-library?'):
+            a['href'] = '/resource-library'
+
 def convert(slug):
     src = json.load(open(os.path.join(PAGES, slug + '.json')))
     cv = Converter(slug)
     sections = []
     for k, h in src['frags'].items():
         soup = BeautifulSoup(h, 'html.parser')
+        relink(soup)
         tops = [t for t in soup.children if isinstance(t, Tag)]
         for sec in tops:
             if sec.name == 'dialog' or (sec.name in ('section', 'div', 'aside') and is_interactive(sec)):
