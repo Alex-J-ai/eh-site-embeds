@@ -1,0 +1,61 @@
+"""Measure the natural height of every Fluid Engine block on the live pages (GoodMinded).
+Output: fit.json = {urlId: {blockId: [desktopRows, mobileRows]}}"""
+import asyncio, json, sys, math
+from playwright.async_api import async_playwright
+SQ = 'https://primrose-apple-9a47.squarespace.com/'
+JS = r"""
+() => {
+  const out = {};
+  document.querySelectorAll('.fluid-engine').forEach(fe => {
+    if (fe.hasAttribute('data-eh-fe-hidden') || fe.offsetParent === null) return;
+    const cs = getComputedStyle(fe);
+    const row = parseFloat(cs.gridTemplateRows.split(' ')[0]) || 28; const gap = parseFloat(cs.rowGap) || 11;
+    const pitch = row + gap;
+    const blocks = [...fe.querySelectorAll(':scope > .fe-block')];
+    // let every block shrink to its content
+    blocks.forEach(b => { b.style.gridRowEnd = 'span 1'; b.style.alignSelf = 'start'; b.style.height = 'auto';
+      const inner = b.firstElementChild; if (inner) { inner.style.height = 'auto'; inner.style.minHeight = '0'; } });
+    blocks.forEach(b => {
+      const id = (b.className.match(/fe-block-([0-9a-f]+)/) || [])[1]; if (!id) return;
+      const inner = b.firstElementChild || b;
+      const kind = /image/.test(inner.className) ? 'image' : /button/.test(inner.className) ? 'button' : /html/.test(inner.className) ? 'text' : 'other';
+      let px;
+      if (kind === 'image') {
+        const img = b.querySelector('img'); const w = b.getBoundingClientRect().width;
+        const r = img && img.naturalWidth ? img.naturalHeight / img.naturalWidth : 0.75;
+        px = w * Math.min(r, 1.25);
+      } else {
+        px = inner.scrollHeight || inner.getBoundingClientRect().height;
+      }
+      out[id] = Math.max(1, Math.ceil((px + gap) / pitch - 0.08));
+    });
+  });
+  return out;
+}
+"""
+async def main(urls):
+    res = {}
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        async def one(url):
+            r = {}
+            for w in (1440, 390):
+                pg = await b.new_page(viewport={'width': w, 'height': 900})
+                for attempt in range(3):
+                    try:
+                        await pg.goto(SQ + url, wait_until='networkidle', timeout=60000); break
+                    except Exception:
+                        await asyncio.sleep(5)
+                await pg.evaluate("window.scrollTo(0, document.body.scrollHeight)"); await pg.wait_for_timeout(1200)
+                await pg.evaluate("window.scrollTo(0, 0)"); await pg.wait_for_timeout(400)
+                r[w] = await pg.evaluate(JS)
+                await pg.close()
+            res[url] = {k: [r[1440].get(k, 1), r[390].get(k, 1)] for k in set(r[1440]) | set(r[390])}
+            print(url, len(res[url]), flush=True)
+        sem = asyncio.Semaphore(4)
+        async def guarded(u):
+            async with sem: await one(u)
+        await asyncio.gather(*(guarded(u) for u in urls))
+        await b.close()
+    json.dump(res, open(sys.argv[1], 'w'))
+asyncio.run(main(sys.argv[2:]))
