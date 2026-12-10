@@ -102,6 +102,8 @@ def inline(el):
 def para(el, center=False, kind=None):
     t = inline(el).strip()
     if not t: return ''
+    if re.fullmatch(r'\d{1,2}', re.sub(r'<[^>]+>', '', t).strip()):
+        kind = 'eyebrow'; t = re.sub(r'<[^>]+>', '', t).strip().zfill(2)
     c = cls(el)
     al = ' style="text-align:center;white-space:pre-wrap;"' if center else ''
     if kind == 'eyebrow' or c & EYEBROW:
@@ -328,8 +330,12 @@ class Converter:
             hs = [h for h in pending if h]
             pending = []
             if not hs: return y
-            cols = x1 - x0 + 1
-            return g.put(text_block(hs), x0, x1 + 1, y, est_rows(hs, cols), est_rows(hs, 8, True))
+            a, b = x0, x1
+            if b - a + 1 >= 22:
+                if center: a, b = x0 + 3, x1 - 3
+                else: b = x0 + 15
+            cols = b - a + 1
+            return g.put(text_block(hs), a, b + 1, y, est_rows(hs, cols), est_rows(hs, 8, True))
         kids = [c for c in el.children if (isinstance(c, Tag) or (isinstance(c, NavigableString) and str(c).strip()))]
         for c in kids:
             if isinstance(c, NavigableString):
@@ -443,7 +449,8 @@ class Converter:
         cols = x1 - x0 + 1
         gap = 1
         w = (cols - gap * (n - 1)) // n
-        cardish = any(CARD_RX.search(' '.join(cls(c))) for c in k) or el.name in ('ul', 'ol')
+        cardish = any(CARD_RX.search(' '.join(cls(c))) for c in k) or el.name in ('ul', 'ol') \
+            or sum(1 for c in k if c.find(['h3', 'h4', 'b', 'strong'])) >= 2
         rowy = y
         for i in range(0, len(k), n):
             row = []
@@ -457,6 +464,8 @@ class Converter:
                 btns = body.find_all('a', class_='btn')
                 for bt in btns: bt.extract()
                 hs = rich(body) if body.name not in ('li',) else [P % ('', inline(body).strip())]
+                if w <= 5:
+                    hs = [re.sub(r'<h3 ', '<h4 ', re.sub(r'</h3>', '</h4>', h)) for h in hs]
                 row.append((cx0, cx1, img if has_img else None, hs, btns))
             trows = max([est_rows(r[3], w) + (2 if cardish else 0) for r in row if r[3]] or [0])
             maxy = rowy
