@@ -1,6 +1,6 @@
-/*! Empowered Heart interactive sections v0.5.3 — Demo F's own sections and behaviour, mounted where a page has a
+/*! Empowered Heart interactive sections v0.6.0 — Demo F's own sections and behaviour, mounted where a page has a
  * marker link. Load once per site (Squarespace: Settings > Code Injection > Footer):
- *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.5.3/port/eh-port.js" defer></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.6.0/port/eh-port.js" defer></script>
  * Markers (a link in the page text; the paragraph holding it is replaced):
  *   #eh-port:<page>/<n>  one of Demo F's interactive sections (port/pages/<page>.json)
  *   #eh-port:map         the interactive map (map/eh-map.js), reading the "Map stations" blog
@@ -103,11 +103,32 @@
 	function place(block, host) {
 		block.parentNode.insertBefore(host, block);
 		block.setAttribute('data-eh-marker', ''); block.style.display = 'none';
+		/* 0.6: Demo F's bands run edge to edge, so the Squarespace section holding them drops its padding and width limit */
+		var sec = block.closest && block.closest('.page-section, article.sqs-layout, .blog-item-content-wrapper');
+		if (sec) { sec.classList.add('eh-wide'); topRoom(); }
+		once('eh-wide-css', function () {
+			var st = document.createElement('style');
+			st.textContent = '.page-section.eh-wide{padding-top:var(--eh-top,0px)!important;padding-bottom:0!important;min-height:0!important}' +
+				'.eh-wide .content-wrapper{padding:0!important;max-width:none!important;width:100%!important}' +
+				'.eh-wide .content,.eh-wide .sqs-layout,.eh-wide .fluid-engine{width:100%!important;max-width:none!important}' +
+				'.eh-wide .sqs-row{margin:0!important}.eh-wide .sqs-col-12,.eh-wide .sqs-block{padding:0!important}' +
+				'.eh-wide .sqs-html-content{max-width:none!important}.eh-port,[data-eh-map]{display:block;width:100%}';
+			return st;
+		});
+	}
+	/* the first section sits under Squarespace's overlaid header, so it keeps room for it */
+	function topRoom() {
+		var first = document.querySelector('.page-section'); if (!first || !first.classList.contains('eh-wide')) { return; }
+		var hd = document.querySelector('#header, header.header');
+		var pos = hd ? getComputedStyle(hd).position : '';
+		first.style.setProperty('--eh-top', (hd && (pos === 'absolute' || pos === 'fixed')) ? hd.getBoundingClientRect().height + 'px' : '0px');
+		if (!window.__ehTopRoom) { window.__ehTopRoom = true; window.addEventListener('resize', topRoom); window.addEventListener('load', topRoom); }
 	}
 	function editing() { return !!(document.body && document.body.classList.contains('sqs-edit-mode')); }
 	/* while someone edits the page, take the sections out and show the plain marker links, so a save keeps them */
 	function unmountAll() {
 		Array.prototype.forEach.call(document.querySelectorAll('[data-eh-port], [data-eh-map]'), function (h) { if (h.parentNode) { h.parentNode.removeChild(h); } });
+		Array.prototype.forEach.call(document.querySelectorAll('.eh-wide'), function (x) { x.classList.remove('eh-wide'); });
 		Array.prototype.forEach.call(document.querySelectorAll('[data-eh-marker]'), function (b) { b.removeAttribute('data-eh-marker'); b.style.display = ''; });
 		Array.prototype.forEach.call(document.querySelectorAll('a[href^="#eh-port:"]'), function (a) { a.__eh = false; });
 	}
@@ -132,6 +153,7 @@
 			if (!body.querySelector('[data-plan-banner]')) { var pb = document.createElement('div'); pb.className = 'plan-banner'; pb.setAttribute('data-plan-banner', ''); pb.hidden = true; body.insertBefore(pb, body.firstChild); }
 			root.appendChild(body);
 			guard(root);
+			fillMapSlot(host, root);
 			window.ehPortModules(scopedDocument(root, body));
 		}).catch(function (e) {
 			root.innerHTML = '<p style="font:15px system-ui;color:#5b6b6c">This section couldn’t load. Please refresh the page.</p>';
@@ -141,7 +163,7 @@
 		var l = host.__css; if (l) { var holder = document.createElement('div'); holder.style.display = 'none'; holder.attachShadow({ mode: 'open' }).appendChild(l); document.body.appendChild(holder); }
 	}
 
-	function mountMap(block) {
+	function mapHost() {
 		var host = document.createElement('div');
 		var opts = {}; try { opts = MAP ? JSON.parse(MAP) : {}; } catch (e) {}
 		host.setAttribute('data-eh-map', '');
@@ -149,8 +171,14 @@
 		host.setAttribute('data-link-pattern', opts.linkPattern || '/{key}');
 		host.setAttribute('data-book-url', opts.bookUrl || '/books');
 		host.setAttribute('data-image', opts.image || 'https://images.squarespace-cdn.com/content/6b1a0ac7de86f9260fda9147/6127f9ed-7bee-414f-a914-e02bd897c65c/method-wheel.webp?format=1500w'); // the wheel art, from the site's Asset Library
-		place(block, host);
 		if (!window.__ehMapLoading) { window.__ehMapLoading = loadScript(ROOT + 'map/eh-map.js'); }
+		return host;
+	}
+	function mountMap(block) { place(block, mapHost()); }
+	/* 0.6: a section that carries Demo F's map has <slot name="eh-map">; the live map goes in as a light child of the section */
+	function fillMapSlot(host, root) {
+		if (!root.querySelector('slot[name="eh-map"]') || host.querySelector('[data-eh-map]')) { return; }
+		var m = mapHost(); m.setAttribute('slot', 'eh-map'); host.appendChild(m);
 	}
 
 	function scan() {
