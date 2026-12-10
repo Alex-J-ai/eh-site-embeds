@@ -506,7 +506,7 @@ class Converter:
             if hs:
                 tb = text_block(hs)
                 y0 = 1 + max(1, (rows - tr) // 2)
-                g.items.append([tb, 5, y0, 21, y0 + tr, est_rows(hs, 8, True), g.order, 'middle']); g.order += 1
+                g.items.append([tb, 5, y0, 21, y0 + tr, est_rows(hs, 8, True), g.order, 'center']); g.order += 1
                 # phones: words over the picture too
                 g.items[-1].append('overlay')
             y = rows
