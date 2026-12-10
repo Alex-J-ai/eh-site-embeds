@@ -1,0 +1,180 @@
+{
+ "version": "0.2.0",
+ "book": {
+  "url": "/books/",
+  "label": "Find this teaching in Katie’s book"
+ },
+ "items": {
+  "heart": {
+   "kind": "station",
+   "phase": "Home",
+   "title": "(Empowered) Heart",
+   "html": "<p>Instead of avoiding the pain, we confront it to gain understanding and ultimately transcend it. The primary intention of this journey is to guide us back to our true essence — the radiant core and sacred purity that resides within us. The cycle and map originate (and conclude) with the <strong>Heart</strong>.</p><p>The final destination? Empowerment. The sacred, confident and divine Love that you first embodied when you were born, yet invigorated and strengthened by the wisdom, presence and confidence you have gained through courageously understanding your pain and healing it.</p>",
+   "more": "<div class=\"map-panel__more\"><p>Katie begins with the Heart—the essential identity she describes beneath experiences, protective patterns, and self-judgment. This gives the journey a point of origin and a place of return.</p><p class=\"sequence\" aria-label=\"Sequence\"><a href=\"#station-love\">Love</a><span aria-hidden=\"true\">→</span><strong>Heart</strong><span aria-hidden=\"true\">→</span><a href=\"#station-wound\">Wound</a></p><p class=\"map-panel__links\"><a class=\"txtlink\" href=\"/explore/when-mistakes-feel-like-identity/\">See a real-life example</a><a class=\"txtlink\" href=\"/teachings/empowered-heart/\">The return: Empowered Heart</a></p></div>",
+   "url": "/teachings/heart/",
+   "cta": "Explore the Heart teaching"
+  },
+  "wound": {
+   "kind": "station",
+   "phase": "Experience",
+   "title": "Wound",
+   "html": "<p>This involves addressing the painful <strong>Wounds</strong> and events from our lives, along with the inherited lineage of Pain, Need, Protection, and Defense that we have learned to endure in order to navigate the discomfort stemming from those initial traumas. Over time, this can lead us into a sustained experience of Suffering.</p>",
+   "more": "<div class=\"map-panel__more\"><p>Wound names the experiences that disrupt trust, openness, and a sense of safety. Katie includes both obvious events and hurts that may be minimized by observers or by the person who experienced them.</p><p class=\"sequence\" aria-label=\"Sequence\"><a href=\"#station-heart\">Heart</a><span aria-hidden=\"true\">→</span><strong>Wound</strong><span aria-hidden=\"true\">→</span><a href=\"#station-pain\">Pain</a></p><p class=\"map-panel__links\"><a class=\"txtlink\" href=\"/explore/does-it-count-if-it-hurt/\">See a real-life example</a></p></div>",
+   "url": "/teachings/wound/",
+   "cta": "Explore the Wound teaching"
+  },
+  "pain": {
+   "kind": "station",
+   "phase": "Experience",
+   "title": "Pain",
+   "html": "<p>This involves addressing the painful Wounds and events from our lives, along with the inherited lineage of <strong>Pain</strong>, Need, Protection, and Defense that we have learned to endure in order to navigate the discomfort stemming from those initial traumas. Over time, this can lead us into a sustained experience of Suffering.</p>",
+   "more": "<div class=\"map-panel__more\"><p>Pain is Katie’s term for the distress and discomfort experienced in response to a wound. The chapter explores fear, insecurity, shame, sadness, and grief as different experiences of that discomfort.</p><p class=\"sequence\" aria-label=\"Sequence\"><a href=\"#station-wound\">Wound</a><span aria-hidden=\"true\">→</span><strong>Pain</strong><span aria-hidden=\"true\">→</span><a href=\"#station-need\">Need</a></p><p class=\"map-panel__links\"><a class=\"txtlink\" href=\"/explore/why-does-it-still-hurt/\">See a real-life example</a></p></div>",
+   "url": "/teachings/pain/",
+   "cta": "Explore the Pain teaching"
+  },
+  "need": {
+   "kind": "station",
+   "phase": "Experience",
+   "title": "Need",
+   "html": "<p>This involves addressing the painful Wounds and events from our lives, along with the inherited lineage of Pain, <strong>Need</strong>, Protection, and Defense that we have learned to endure in order to navigate the discomfort stemming from those initial traumas. Over time, this can lead us into a sustained experience of Suffering.</p>",
+   "more": "<div class=\"map-panel__more\"><p>Need describes the call for support, safety, connection, comfort, and healing that Katie says can arise when a person is in pain.</p><p class=\"sequence\" aria-label=\"Sequence\"><a href=\"#station-pain\">Pain</a><span aria-hidden=\"true\">→</span><strong>Need</strong><span aria-hidden=\"true\">→</span><a href=\"#station-protection\">Protection</a></p><p class=\"map-panel__links\"><a class=\"txtlink\" href=\"/explore/why-do-i-seek-reassurance/\">See a real-life example</a></p></div>",
+   "url": "/teachings/need/",
+   "cta": "Explore the Need teaching"
+  },
+  "protection": {
+   "kind": "station",
+   "phase": "Avoidance",
+   "title": "Protection",
+   "html": "<p>This involves addressing the painful Wounds and events from our lives, along with the inherited lineage of Pain, Need, <strong>Protection</strong>, and Defense that we have learned to endure in order to navigate the discomfort stemming from those initial traumas. Over time, this can lead us into a sustained experience of Suffering.</p>",
+   "more": "<div class=\"map-panel__more\"><p>When the need for care or healing remains unmet, someone may try to avoid the discomfort instead. Katie explores how short-term relief can also become a pattern that distances us from what we need.</p><p class=\"sequence\" aria-label=\"Sequence\"><a href=\"#station-need\">Need</a><span aria-hidden=\"true\">→</span><strong>Protection</strong><span aria-hidden=\"true\">→</span><a href=\"#station-defense\">Defense</a></p><p class=\"map-panel__links\"><a class=\"txtlink\" href=\"/explore/why-do-i-distract-myself/\">See a real-life example</a></p></div>",
+   "url": "/teachings/protection/",
+   "cta": "Explore the Protection teaching"
+  },
+  "defense": {
+   "kind": "station",
+   "phase": "Avoidance",
+   "title": "Defense",
+   "html": "<p>This involves addressing the painful Wounds and events from our lives, along with the inherited lineage of Pain, Need, Protection, and <strong>Defense</strong> that we have learned to endure in order to navigate the discomfort stemming from those initial traumas. Over time, this can lead us into a sustained experience of Suffering.</p>",
+   "more": "<div class=\"map-panel__more\"><p>Defense is the outward, often reactive expression of the protection people develop around pain and unmet needs in Katie’s map.</p><p class=\"sequence\" aria-label=\"Sequence\"><a href=\"#station-protection\">Protection</a><span aria-hidden=\"true\">→</span><strong>Defense</strong><span aria-hidden=\"true\">→</span><a href=\"#station-suffering\">Suffering</a></p><p class=\"map-panel__links\"><a class=\"txtlink\" href=\"/explore/why-do-i-get-defensive/\">See a real-life example</a></p></div>",
+   "url": "/teachings/defense/",
+   "cta": "Explore the Defense teaching"
+  },
+  "suffering": {
+   "kind": "station",
+   "phase": "Avoidance",
+   "title": "Suffering",
+   "html": "<p>This involves addressing the painful Wounds and events from our lives, along with the inherited lineage of Pain, Need, Protection, and Defense that we have learned to endure in order to navigate the discomfort stemming from those initial traumas. Over time, this can lead us into a sustained experience of <strong>Suffering</strong>.</p>",
+   "more": "<div class=\"map-panel__more\"><p>Suffering describes becoming caught in persistent patterns of distress, avoidance, and disconnection, rather than simply feeling pain in a particular moment.</p><p class=\"sequence\" aria-label=\"Sequence\"><a href=\"#station-defense\">Defense</a><span aria-hidden=\"true\">→</span><strong>Suffering</strong><span aria-hidden=\"true\">→</span><a href=\"#station-realization\">Realization</a></p><p class=\"map-panel__links\"><a class=\"txtlink\" href=\"/explore/when-i-feel-stuck-in-a-pattern/\">See a real-life example</a></p></div>",
+   "url": "/teachings/suffering/",
+   "cta": "Explore the Suffering teaching"
+  },
+  "realization": {
+   "kind": "station",
+   "phase": "Awareness",
+   "title": "Realization (the turn around)",
+   "html": "<p>When we gain a complete understanding of the events that led us to our struggles and suffering, we can shift our perspective through <strong>Realization</strong> — <em>I am ready to move past struggling and suffering in life</em> — and actively work towards healing.</p>",
+   "more": "<div class=\"map-panel__more\"><p>Realization is the turnaround in Katie’s circular map: the emerging understanding that change is possible and a willingness to approach familiar difficulties differently.</p><p class=\"sequence\" aria-label=\"Sequence\"><a href=\"#station-suffering\">Suffering</a><span aria-hidden=\"true\">→</span><strong>Realization</strong><span aria-hidden=\"true\">→</span><a href=\"#station-observe\">Observe</a></p><p class=\"map-panel__links\"><a class=\"txtlink\" href=\"/explore/when-i-am-ready-for-a-change/\">See a real-life example</a></p></div>",
+   "url": "/teachings/realization/",
+   "cta": "Explore the Realization teaching"
+  },
+  "observe": {
+   "kind": "station",
+   "phase": "Awareness",
+   "title": "Observe",
+   "html": "<p>By <strong>Observing</strong> our wounds and allowing ourselves to Feel the deeper emotions that lie beneath the surface of our ego and defenses, we can gain a clearer insight into the origins of our pain and what we need to heal.</p>",
+   "more": "<div class=\"map-panel__more\"><p>Observe invites gentle, curious attention to what is actually happening, including patterns of needs and protective reactions, without rushing to judgment.</p><p class=\"sequence\" aria-label=\"Sequence\"><a href=\"#station-realization\">Realization</a><span aria-hidden=\"true\">→</span><strong>Observe</strong><span aria-hidden=\"true\">→</span><a href=\"#station-feel\">Feel</a></p><p class=\"map-panel__links\"><a class=\"txtlink\" href=\"/explore/noticing-a-pattern-without-judging/\">See a real-life example</a></p></div>",
+   "url": "/teachings/observe/",
+   "cta": "Explore the Observe teaching"
+  },
+  "feel": {
+   "kind": "station",
+   "phase": "Awareness",
+   "title": "Feel",
+   "html": "<p>By Observing our wounds and allowing ourselves to <strong>Feel</strong> the deeper emotions that lie beneath the surface of our ego and defenses, we can gain a clearer insight into the origins of our pain and what we need to heal.</p>",
+   "more": "<div class=\"map-panel__more\"><p>Katie's Feel teaching explores what changes when we consciously recognize emotion and sensation instead of automatically reacting or turning away. Having learned about Protection and Defense, we can meet our experiences with more curiosity and less judgment, and consider what support we may need.</p><p class=\"sequence\" aria-label=\"Sequence\"><a href=\"#station-observe\">Observe</a><span aria-hidden=\"true\">→</span><strong>Feel</strong><span aria-hidden=\"true\">→</span><a href=\"#station-connect\">Connect</a></p><p class=\"map-panel__links\"><a class=\"txtlink\" href=\"/explore/when-feelings-are-hard-to-name/\">See a real-life example</a></p></div>",
+   "url": "/teachings/feel/",
+   "cta": "Explore the Feel teaching"
+  },
+  "connect": {
+   "kind": "station",
+   "phase": "Resolution",
+   "title": "Connect",
+   "html": "<p>Gaining this understanding enables us to disrupt the cycle of suffering by intentionally confronting our wounds rather than avoiding them, healing our pain, and consistently taking steps to fulfill our needs. Often, what we truly require is <strong>Connection</strong>, Release, Comfort, and Love.</p>",
+   "more": "<div class=\"map-panel__more\"><p>Katie's method describes connection as engaging with sources of support and belonging, from trusted people and chosen family to self-friendship, nature, and appropriate professional help. Being surrounded by others is not always the same as being heard or supported.</p><p class=\"sequence\" aria-label=\"Sequence\"><a href=\"#station-feel\">Feel</a><span aria-hidden=\"true\">→</span><strong>Connect</strong><span aria-hidden=\"true\">→</span><a href=\"#station-release\">Release</a></p><p class=\"map-panel__links\"><a class=\"txtlink\" href=\"/explore/feeling-alone-among-people/\">See a real-life example</a></p></div>",
+   "url": "/teachings/connect/",
+   "cta": "Explore the Connect teaching"
+  },
+  "release": {
+   "kind": "station",
+   "phase": "Resolution",
+   "title": "Release",
+   "html": "<p>Gaining this understanding enables us to disrupt the cycle of suffering by intentionally confronting our wounds rather than avoiding them, healing our pain, and consistently taking steps to fulfill our needs. Often, what we truly require is Connection, <strong>Release</strong>, Comfort, and Love.</p>",
+   "more": "<div class=\"map-panel__more\"><p>In Katie's method, Release is an opportunity to express and let go of feelings or truths one has been holding. Speaking to someone trustworthy, writing privately, making music or art, moving, or allowing tears can offer different ways of expressing an experience. The chapter emphasizes choosing a supportive context, not forcing disclosure.</p><p class=\"sequence\" aria-label=\"Sequence\"><a href=\"#station-connect\">Connect</a><span aria-hidden=\"true\">→</span><strong>Release</strong><span aria-hidden=\"true\">→</span><a href=\"#station-comfort\">Comfort</a></p><p class=\"map-panel__links\"><a class=\"txtlink\" href=\"/explore/finding-a-way-to-express/\">See a real-life example</a></p></div>",
+   "url": "/teachings/release/",
+   "cta": "Explore the Release teaching"
+  },
+  "comfort": {
+   "kind": "station",
+   "phase": "Resolution",
+   "title": "Comfort",
+   "html": "<p>Gaining this understanding enables us to disrupt the cycle of suffering by intentionally confronting our wounds rather than avoiding them, healing our pain, and consistently taking steps to fulfill our needs. Often, what we truly require is Connection, Release, <strong>Comfort</strong>, and Love.</p>",
+   "more": "<div class=\"map-panel__more\"><p>Katie describes Comfort as becoming willing to receive care and ease, not only offering it to others. The chapter explores the difference between temporary relief and the deeper support we need, alongside kindness, rest, warmth, and connection.</p><p class=\"sequence\" aria-label=\"Sequence\"><a href=\"#station-release\">Release</a><span aria-hidden=\"true\">→</span><strong>Comfort</strong><span aria-hidden=\"true\">→</span><a href=\"#station-love\">Love</a></p><p class=\"map-panel__links\"><a class=\"txtlink\" href=\"/explore/when-receiving-care-is-difficult/\">See a real-life example</a></p></div>",
+   "url": "/teachings/comfort/",
+   "cta": "Explore the Comfort teaching"
+  },
+  "love": {
+   "kind": "station",
+   "phase": "Resolution",
+   "title": "Love",
+   "html": "<p>Gaining this understanding enables us to disrupt the cycle of suffering by intentionally confronting our wounds rather than avoiding them, healing our pain, and consistently taking steps to fulfill our needs. Often, what we truly require is Connection, Release, Comfort, and <strong>Love</strong>.</p><p>The final destination? Empowerment. The sacred, confident and divine <strong>Love</strong> that you first embodied when you were born, yet invigorated and strengthened by the wisdom, presence and confidence you have gained through courageously understanding your pain and healing it.</p>",
+   "more": "<div class=\"map-panel__more\"><p>In Katie's method, Love includes respect and compassionate care for yourself as well as others. Chapter 14 explores self-love, sincere compassion, the freedom to step back when needed, and forgiveness while distinguishing it from trust.</p><p class=\"sequence\" aria-label=\"Sequence\"><a href=\"#station-comfort\">Comfort</a><span aria-hidden=\"true\">→</span><strong>Love</strong><span aria-hidden=\"true\">→</span><a href=\"#station-heart\">Heart</a></p><p class=\"map-panel__links\"><a class=\"txtlink\" href=\"/explore/self-compassion-with-accountability/\">See a real-life example</a><a class=\"txtlink\" href=\"/teachings/empowered-heart/\">Return: Empowered Heart</a></p></div>",
+   "url": "/teachings/love/",
+   "cta": "Explore the Love teaching"
+  },
+  "home": {
+   "kind": "phase",
+   "phase": "Phase",
+   "title": "Home",
+   "html": "<p>Instead of avoiding the pain, we confront it to gain understanding and ultimately transcend it. The primary intention of this journey is to guide us back to our true essence — the radiant core and sacred purity that resides within us. The cycle and map originate (and conclude) with the Heart.</p><p>The final destination? Empowerment. The sacred, confident and divine Love that you first embodied when you were born, yet invigorated and strengthened by the wisdom, presence and confidence you have gained through courageously understanding your pain and healing it.</p>",
+   "more": "",
+   "url": "/teachings/heart/",
+   "cta": "Begin the Home phase with Heart"
+  },
+  "experience": {
+   "kind": "phase",
+   "phase": "Phase",
+   "title": "Experience",
+   "html": "<p>This involves addressing the painful Wounds and events from our lives, along with the inherited lineage of Pain, Need, Protection, and Defense that we have learned to endure in order to navigate the discomfort stemming from those initial traumas. Over time, this can lead us into a sustained experience of Suffering.</p>",
+   "more": "",
+   "url": "/teachings/wound/",
+   "cta": "Begin the Experience phase with Wound"
+  },
+  "avoidance": {
+   "kind": "phase",
+   "phase": "Phase",
+   "title": "Avoidance",
+   "html": "<p>Protection, Defense, and Suffering explore how attempts to shield ourselves from distress can become patterns of avoidance and reaction. These responses may initially offer relief but can also limit our ability to understand and address our underlying needs.</p>",
+   "more": "",
+   "url": "/teachings/protection/",
+   "cta": "Begin the Avoidance phase with Protection"
+  },
+  "awareness": {
+   "kind": "phase",
+   "phase": "Phase",
+   "title": "Awareness",
+   "html": "<p>When we gain a complete understanding of the events that led us to our struggles and suffering, we can shift our perspective through Realization — <em>I am ready to move past struggling and suffering in life</em> — and actively work towards healing.</p><p>By Observing our wounds and allowing ourselves to Feel the deeper emotions that lie beneath the surface of our ego and defenses, we can gain a clearer insight into the origins of our pain and what we need to heal.</p>",
+   "more": "",
+   "url": "/teachings/realization/",
+   "cta": "Begin the Awareness phase with Realization"
+  },
+  "resolution": {
+   "kind": "phase",
+   "phase": "Phase",
+   "title": "Resolution",
+   "html": "<p>Gaining this understanding enables us to disrupt the cycle of suffering by intentionally confronting our wounds rather than avoiding them, healing our pain, and consistently taking steps to fulfill our needs. Often, what we truly require is Connection, Release, Comfort, and Love.</p>",
+   "more": "",
+   "url": "/teachings/connect/",
+   "cta": "Begin the Resolution phase with Connect"
+  }
+ }
+}
