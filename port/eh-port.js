@@ -1,6 +1,6 @@
-/*! Empowered Heart interactive sections v0.5.2 — Demo F's own sections and behaviour, mounted where a page has a
+/*! Empowered Heart interactive sections v0.5.3 — Demo F's own sections and behaviour, mounted where a page has a
  * marker link. Load once per site (Squarespace: Settings > Code Injection > Footer):
- *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.5.2/port/eh-port.js" defer></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.5.3/port/eh-port.js" defer></script>
  * Markers (a link in the page text; the paragraph holding it is replaced):
  *   #eh-port:<page>/<n>  one of Demo F's interactive sections (port/pages/<page>.json)
  *   #eh-port:map         the interactive map (map/eh-map.js), reading the "Map stations" blog
@@ -98,10 +98,24 @@
 		}, true);
 	}
 
+	/* 0.5.3: the marker stays in the page, only hidden, and the section goes in front of it.
+	   Swapping the marker out meant a save in the Squarespace editor dropped it for good (Home lost its map on 2026-12-10). */
+	function place(block, host) {
+		block.parentNode.insertBefore(host, block);
+		block.setAttribute('data-eh-marker', ''); block.style.display = 'none';
+	}
+	function editing() { return !!(document.body && document.body.classList.contains('sqs-edit-mode')); }
+	/* while someone edits the page, take the sections out and show the plain marker links, so a save keeps them */
+	function unmountAll() {
+		Array.prototype.forEach.call(document.querySelectorAll('[data-eh-port], [data-eh-map]'), function (h) { if (h.parentNode) { h.parentNode.removeChild(h); } });
+		Array.prototype.forEach.call(document.querySelectorAll('[data-eh-marker]'), function (b) { b.removeAttribute('data-eh-marker'); b.style.display = ''; });
+		Array.prototype.forEach.call(document.querySelectorAll('a[href^="#eh-port:"]'), function (a) { a.__eh = false; });
+	}
+
 	function mountSection(block, name, n) {
 		var host = document.createElement('div');
 		host.className = 'eh-port'; host.setAttribute('data-eh-port', name + '/' + n);
-		block.parentNode.replaceChild(host, block);
+		place(block, host);
 		var root = host.attachShadow({ mode: 'open' });
 		root.innerHTML = '<p style="font:15px system-ui;color:#5b6b6c;padding:24px 0">Loading…</p>';
 		Promise.all([page(name), site(), new Promise(function (ok) {
@@ -135,11 +149,12 @@
 		host.setAttribute('data-link-pattern', opts.linkPattern || '/{key}');
 		host.setAttribute('data-book-url', opts.bookUrl || '/books');
 		host.setAttribute('data-image', opts.image || 'https://images.squarespace-cdn.com/content/6b1a0ac7de86f9260fda9147/6127f9ed-7bee-414f-a914-e02bd897c65c/method-wheel.webp?format=1500w'); // the wheel art, from the site's Asset Library
-		block.parentNode.replaceChild(host, block);
+		place(block, host);
 		if (!window.__ehMapLoading) { window.__ehMapLoading = loadScript(ROOT + 'map/eh-map.js'); }
 	}
 
 	function scan() {
+		if (editing()) { return; }
 		Array.prototype.forEach.call(document.querySelectorAll('a[href^="#eh-port:"]'), function (a) {
 			if (a.__eh) { return; } a.__eh = true;
 			var key = a.getAttribute('href').slice(9);
@@ -153,5 +168,13 @@
 	// Course sign-up (Squarespace page content): nothing is connected yet
 	document.addEventListener('click', function (e) { var a = e.target && e.target.closest && e.target.closest('a[href="#course-signup"]'); if (!a) { return; } e.preventDefault(); say('Course sign-up isn\u2019t connected yet. Nothing was sent.'); }, true);
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', scan); } else { scan(); }
+	(function watchEditMode() {
+		if (!window.MutationObserver) { return; }
+		var start = function () {
+			var was = editing();
+			new MutationObserver(function () { var now = editing(); if (now === was) { return; } was = now; if (now) { unmountAll(); } else { scan(); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+		};
+		if (document.body) { start(); } else { document.addEventListener('DOMContentLoaded', start); }
+	})();
 	if (window.MutationObserver) { new MutationObserver(function () { scan(); }).observe(document.documentElement, { childList: true, subtree: true }); }
 })();
