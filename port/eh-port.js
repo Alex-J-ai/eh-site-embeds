@@ -1,6 +1,6 @@
-/*! Empowered Heart interactive sections v0.7.3 — Demo F's own sections and behaviour, mounted where a page has a
+/*! Empowered Heart interactive sections v0.7.4 — Demo F's own sections and behaviour, mounted where a page has a
  * marker link. Load once per site (Squarespace: Settings > Code Injection > Footer):
- *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.7.3/port/eh-port.js" defer></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.7.4/port/eh-port.js" defer></script>
  * Markers (a link in the page text; the paragraph holding it is replaced):
  *   #eh-port:<page>/<n>  one of Demo F's interactive sections (port/pages/<page>.json)
  *   #eh-port:map         the interactive map (map/eh-map.js), reading the "Map stations" blog
@@ -122,7 +122,13 @@
 	/* 0.5.3: the marker stays in the page, only hidden, and the section goes in front of it.
 	   Swapping the marker out meant a save in the Squarespace editor dropped it for good (Home lost its map on 2026-12-10). */
 	function place(block, host) {
-		block.parentNode.insertBefore(host, block);
+		/* 0.7.4: in a native Fluid Engine section the marker sits in a grid cell; the section runs edge to edge, so the grid steps aside */
+		var fe = block.closest && block.closest('.fluid-engine');
+		if (fe && fe.querySelectorAll('.fe-block').length === 1) {
+			fe.parentNode.insertBefore(host, fe); fe.setAttribute('data-eh-fe-hidden', ''); fe.style.display = 'none';
+		} else {
+			block.parentNode.insertBefore(host, block);
+		}
 		block.setAttribute('data-eh-marker', ''); block.style.display = 'none';
 		/* 0.6: Demo F's bands run edge to edge, so the Squarespace section holding them drops its padding and width limit */
 		var sec = block.closest && block.closest('.page-section, article.sqs-layout, .blog-item-content-wrapper');
@@ -167,6 +173,7 @@
 		Array.prototype.forEach.call(document.querySelectorAll('.eh-wide'), function (x) { x.classList.remove('eh-wide'); });
 		document.documentElement.classList.remove('eh-article');
 		Array.prototype.forEach.call(document.querySelectorAll('[data-eh-marker]'), function (b) { b.removeAttribute('data-eh-marker'); b.style.display = ''; });
+		Array.prototype.forEach.call(document.querySelectorAll('[data-eh-fe-hidden]'), function (f) { f.removeAttribute('data-eh-fe-hidden'); f.style.display = ''; });
 		Array.prototype.forEach.call(document.querySelectorAll('a[href^="#eh-port:"]'), function (a) { a.__eh = false; });
 	}
 

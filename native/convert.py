@@ -275,8 +275,14 @@ class Grid:
         return y0 + rows
     def build(self):
         gc = []; my = 0; maxy = 0; z = 1
-        for b, x0, y0, x1, y1, mr, o, va in sorted(self.items, key=lambda i: i[6]):
-            m0 = my; my += mr
+        prev = None
+        for it in sorted(self.items, key=lambda i: i[6]):
+            b, x0, y0, x1, y1, mr, o, va = it[:8]
+            if len(it) > 8 and it[8] == 'overlay' and prev is not None:
+                m0 = prev[0] + max(0, (prev[1] - mr) // 2)
+            else:
+                m0 = my; my += mr
+            prev = (m0, mr)
             maxy = max(maxy, y1)
             gc.append({"layout": {
                 "desktop": {"start": {"x": x0, "y": y0}, "end": {"x": max(x0, min(24, x1 - 1)), "y": max(y0, y1 - 1)}, "verticalAlignment": va,
@@ -432,8 +438,8 @@ class Converter:
         k = [c for c in el.children if isinstance(c, Tag) and c.get_text(strip=True) or (isinstance(c, Tag) and c.find('img'))]
         if not k: return y
         m = re.search(r'--(\d)', ' '.join(cls(el)))
-        n = int(m.group(1)) if m else (3 if len(k) % 3 == 0 or len(k) > 4 else min(len(k), 4) if len(k) != 4 else 2)
-        n = max(1, min(n, 4))
+        n = int(m.group(1)) if m else (5 if len(k) == 5 else 3 if len(k) % 3 == 0 or len(k) > 4 else min(len(k), 4) if len(k) != 4 else 2)
+        n = max(1, min(n, 5))
         cols = x1 - x0 + 1
         gap = 1
         w = (cols - gap * (n - 1)) // n
@@ -482,12 +488,28 @@ class Converter:
                 y = self.flow(g, art, 8, 24, 1)
             else:
                 y = self.flow(g, art, 4, 21, 1)
-        elif 'photo-band' in cc:
-            y = 1
+        elif 'photo-band' in cc or ('band' in ' '.join(cc) and sec.find('img', recursive=False) is not None):
+            # picture behind, words in front (Fluid Engine allows overlapping blocks)
+            theme = 'dark'
             img = sec.find('img', recursive=False)
-            if img: y = self.image(g, img, 1, 24, y)
-            cp = sec.find(class_='photo-band-copy')
-            if cp: y = self.flow(g, cp, 4, 21, y + 1, True)
+            cp = sec.find(class_=re.compile('copy')) or wrap
+            hs = rich(cp, True) if cp is not None else []
+            tr = est_rows(hs, 16) if hs else 0
+            rows = max(9, tr + 4)
+            if img is not None and ASSET_RX.search(img.get('src', '')):
+                u = ASSET_RX.search(img['src']).group(1); self.assets.append(u)
+                ib = image_block(u, img.get('alt', ''))
+                ib['value']['imageOverlay'] = {"enabled": True, "color": {"type": "THEME_COLOR"}, "blendMode": "normal"}
+                ib['value']['borderRadii'] = {k: {"unit": "px", "value": 0} for k in ('topLeft', 'topRight', 'bottomLeft', 'bottomRight')}
+                g.put(ib, 1, 25, 1, rows, max(8, est_rows(hs, 8, True) + 3))
+                g.order -= 0
+            if hs:
+                tb = text_block(hs)
+                y0 = 1 + max(1, (rows - tr) // 2)
+                g.items.append([tb, 5, y0, 21, y0 + tr, est_rows(hs, 8, True), g.order, 'middle']); g.order += 1
+                # phones: words over the picture too
+                g.items[-1].append('overlay')
+            y = rows
         elif 'hero' in cc and not (cc & {'hero--split'}) and not wrap.find(class_=re.compile('hero-grid')):
             y = self.flow(g, wrap, 1, 18, 1)
         elif wrap is not sec and (cls(wrap) & SPLIT_CLASSES or self.looks_split(wrap)):
