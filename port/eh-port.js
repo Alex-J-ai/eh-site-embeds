@@ -1,6 +1,6 @@
-/*! Empowered Heart interactive sections v0.6.4 — Demo F's own sections and behaviour, mounted where a page has a
+/*! Empowered Heart interactive sections v0.7.0 — Demo F's own sections and behaviour, mounted where a page has a
  * marker link. Load once per site (Squarespace: Settings > Code Injection > Footer):
- *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.6.4/port/eh-port.js" defer></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.7.0/port/eh-port.js" defer></script>
  * Markers (a link in the page text; the paragraph holding it is replaced):
  *   #eh-port:<page>/<n>  one of Demo F's interactive sections (port/pages/<page>.json)
  *   #eh-port:map         the interactive map (map/eh-map.js), reading the "Map stations" blog
@@ -67,6 +67,17 @@
 			}
 		});
 	}
+
+	/* 0.7: native Squarespace blocks can't carry data attributes, so inert links use #eh-inert… */
+	document.addEventListener('click', function (e) {
+		var a = e.target && e.target.closest && e.target.closest('a[href]');
+		if (!a) { return; }
+		var href = a.getAttribute('href') || '';
+		if (/#eh-inert/.test(href)) { e.preventDefault(); e.stopPropagation(); say(/#eh-inert-page/.test(href) ? 'This page isn’t on the site yet.' : GENERIC); return; }
+		if (/^mailto:/i.test(href)) { e.preventDefault(); e.stopPropagation(); say('Email isn’t connected yet. Nothing was sent.'); return; }
+		if (/^tel:|^sms:/i.test(href)) { e.preventDefault(); e.stopPropagation(); say('This number isn’t connected yet.'); return; }
+		if (/givebutter\.com|stripe\.com|paypal\.com|eventbrite\.|calendly\.com|docs\.google\.com\/forms/i.test(href)) { e.preventDefault(); e.stopPropagation(); say('Sign-ups and payments aren’t connected yet. Nothing was sent.'); }
+	}, true);
 
 	function guard(root) {
 		root.addEventListener('click', function (e) {
