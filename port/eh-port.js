@@ -1,6 +1,6 @@
-/*! Empowered Heart interactive sections v0.4.0 — Demo F's own sections and behaviour, mounted where a page has a
+/*! Empowered Heart interactive sections v0.4.1 — Demo F's own sections and behaviour, mounted where a page has a
  * marker link. Load once per site (Squarespace: Settings > Code Injection > Footer):
- *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.4.0/port/eh-port.js" defer></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.4.1/port/eh-port.js" defer></script>
  * Markers (a link in the page text; the paragraph holding it is replaced):
  *   #eh-port:<page>/<n>  one of Demo F's interactive sections (port/pages/<page>.json)
  *   #eh-port:map         the interactive map (map/eh-map.js), reading the "Map stations" blog
@@ -153,12 +153,15 @@
 	if (window.MutationObserver) { new MutationObserver(function () { scan(); }).observe(document.documentElement, { childList: true, subtree: true }); }
 	// Pictures the importer could not copy into Squarespace: load Demo F's original by file name. Only a picture that
 	// failed to load is touched, so pictures Katie uploads herself are never changed.
-	var IMG_FALLBACK = 'https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.4.0/port/img/';
+	var IMG_FALLBACK = 'https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.4.1/port/img/';
+	var IMG_SWAP = {"topic-patterns":"client-altar-basket","topic-journaling":"client-candles-notebook","topic-relationships":"client-embrace","topic-compassion":"client-pocketbook-in-hand","topic-feeling":"client-katie-singing","topic-change":"client-hikers-trail","topic-community":"client-floor-circle","illo-path-individuals":"client-lap-notebook","illo-path-leaders":"client-coast-circle","illo-path-support":"foundation-group-heart-hands","hero-landscape":"client-sunset-overlook"}; // pictures that were not Katie's own -> her photo
 	function repairImg(img) {
 		if (!img || img.tagName !== 'IMG' || img.__ehFixed) { return; }
 		var src = img.currentSrc || img.src || '';
 		if (!/squarespace(-cdn)?\.com\//.test(src)) { return; }
 		var name = src.split('?')[0].split('/').pop();
+		var stem = name.replace(/\.(webp|jpe?g|png|svg)$/i, '').replace(/-(480|800|1200|1600)w$/, '');
+		if (IMG_SWAP[stem]) { name = IMG_SWAP[stem] + '.jpg'; }
 		if (!/\.(webp|jpe?g|png|svg)$/i.test(name)) { return; }
 		img.__ehFixed = true; img.removeAttribute('srcset'); img.src = IMG_FALLBACK + name;
 	}
