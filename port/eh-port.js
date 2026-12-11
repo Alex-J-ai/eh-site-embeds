@@ -1,6 +1,6 @@
-/*! Empowered Heart interactive sections v0.7.10 — Demo F's own sections and behaviour, mounted where a page has a
+/*! Empowered Heart interactive sections v0.7.11 — Demo F's own sections and behaviour, mounted where a page has a
  * marker link. Load once per site (Squarespace: Settings > Code Injection > Footer):
- *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.7.10/port/eh-port.js" defer></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/Alex-J-ai/eh-site-embeds@v0.7.11/port/eh-port.js" defer></script>
  * Markers (a link in the page text; the paragraph holding it is replaced):
  *   #eh-port:<page>/<n>  one of Demo F's interactive sections (port/pages/<page>.json)
  *   #eh-port:map         the interactive map (map/eh-map.js), reading the "Map stations" blog
@@ -22,7 +22,7 @@
 		if (!toast) {
 			toast = document.createElement('p');
 			toast.setAttribute('role', 'status'); toast.setAttribute('aria-live', 'polite');
-			toast.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:min(92vw,520px);margin:0;padding:14px 20px;border-radius:12px;background:#172e30;color:#fff;font:15px/1.45 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:2147483646;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none';
+			toast.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:min(92vw,520px);margin:0;padding:14px 20px;border-radius:12px;background:#172e30;color:#fff;font:15px/1.45 glacial-indifference-regular-webfont-bn0a5j,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:2147483646;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none';
 			document.body.appendChild(toast);
 		}
 		toast.textContent = msg; void toast.offsetWidth;

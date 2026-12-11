@@ -149,8 +149,15 @@ def rich(el, center=False):
         tag = 'ol' if n == 'ol' else 'ul'
         return ['<%s data-rte-list="default">%s</%s>' % (tag, ''.join(items), tag)]
     if n == 'blockquote':
+        cite = el.find(['cite', 'figcaption', 'footer'])
+        who = ''
+        if cite is not None:
+            who = ' · '.join(x for x in [inline(c).strip() if isinstance(c, Tag) else str(c).strip() for c in cite.children] if x)
+            cite.extract()
         t = inline(el).strip()
-        return ['<blockquote><p style="white-space:pre-wrap;">%s</p></blockquote>' % t] if t else []
+        out = ['<blockquote><p style="white-space:pre-wrap;">%s</p></blockquote>' % t] if t else []
+        if who: out.append(P % (' class="sqsrte-small"', '— ' + who))
+        return out
     if n == 'dl':
         out = []
         for dt in el.find_all('dt'):
@@ -395,6 +402,9 @@ class Converter:
         style = (img.get('style') or '')
         if 'max-width' in style and cols > 8:  # narrow portrait: centre it
             pad = max(0, (cols - 8) // 2); x0, x1 = x0 + pad, x0 + pad + 7; cols = 8
+        maxc = max(4, int(w / 58))  # display width (cols x ~56px at 1440) stays within the file's own width
+        if cols > maxc and not mask:
+            pad = (cols - maxc) // 2; x0, x1 = x0 + pad, x0 + pad + maxc - 1; cols = maxc
         rows = max(3, round((DESK_W * cols / 24) * h / w / 40))
         mrows = max(3, round(350 * h / w / 34))
         return g.put(image_block(u, img.get('alt', ''), mask), x0, x1 + 1, y, rows, mrows)
@@ -440,6 +450,8 @@ class Converter:
 
     def part(self, g, el, x0, x1, y):
         if el.name == 'img': return self.image(g, el, x0, x1, y)
+        if el.name == 'a' and 'btn' in cls(el):
+            return self.buttons(g, el.parent, x0, x1, y, False, only=[el])
         if 'video' in cls(el):
             href = el.get('href') or '#'
             t = el.get_text(' ', strip=True) or 'Watch the video'
@@ -460,6 +472,7 @@ class Converter:
         cols = x1 - x0 + 1
         gap = 1
         w = (cols - gap * (n - 1)) // n
+        x0 = x0 + (cols - (w * n + gap * (n - 1))) // 2
         cardish = any(CARD_RX.search(' '.join(cls(c))) for c in k) or el.name in ('ul', 'ol') \
             or sum(1 for c in k if c.find(['h3', 'h4', 'b', 'strong'])) >= 2
         rowy = y
@@ -517,7 +530,7 @@ class Converter:
                 g.put(ib, 1, 25, 1, rows, max(8, est_rows(hs, 8, True) + 3))
                 g.order -= 0
             if hs:
-                tb = text_block(hs)
+                tb = text_block(hs, card=True)
                 y0 = 1 + max(1, (rows - tr) // 2)
                 g.items.append([tb, 5, y0, 21, y0 + tr, est_rows(hs, 8, True), g.order, 'center']); g.order += 1
                 # phones: words over the picture too
@@ -562,6 +575,23 @@ class Converter:
         g = Grid(); g.put(text_block(h), 1, 25, 0, 1, 1)
         gc, d, m = g.build()
         return section_json(gc, 2, 2, theme, anchor)
+
+def chips_to_cards(soup, heading=False):
+    """Demo F's chip tabs (buttons + panels) -> one labelled card per panel (no script needed)."""
+    for grp in soup.find_all(attrs={'data-chip-group': True}):
+        labels = {c.get('data-chip'): c.get_text(' ', strip=True) for c in grp.find_all(attrs={'data-chip': True})}
+        scope = grp.parent
+        panels = [p for p in scope.find_all(attrs={'data-chip-panel': True})]
+        if not panels: grp.decompose(); continue
+        wrap = soup.new_tag('div', attrs={'class': 'eco-cards eco-cards--%d' % min(3, len(panels))})
+        for pn in panels:
+            art = soup.new_tag('article', attrs={'class': 'eco-card'})
+            lab = soup.new_tag('h3' if heading else 'p', attrs={} if heading else {'class': 'eyebrow'})
+            lab.string = labels.get(pn.get('data-chip-panel'), '')
+            art.append(lab)
+            for c in list(pn.children): art.append(c.extract() if hasattr(c, 'extract') else c)
+            wrap.append(art); pn.decompose()
+        grp.replace_with(wrap)
 
 CATS = {'self': 'Self-understanding', 'compassion': 'Self-compassion', 'relationships': 'Relationships',
         'patterns': 'Patterns & reactions', 'change': 'Life changes'}
@@ -632,6 +662,7 @@ def convert(slug):
         soup = BeautifulSoup(h, 'html.parser')
         relink(soup)
         anchor_relink(soup, slug)
+        chips_to_cards(soup)
         tops = [t for t in soup.children if isinstance(t, Tag)]
         for sec in tops:
             if sec.name == 'dialog' or (sec.name in ('section', 'div', 'aside') and is_interactive(sec)):

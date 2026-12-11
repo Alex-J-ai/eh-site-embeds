@@ -54,6 +54,30 @@ JS = r"""
       const pb = btns[i-1].x.b.getBoundingClientRect(), qb = btns[i].x.b.getBoundingClientRect();
       if (Math.abs(p.top - q.top) < 6 && qb.left - pb.right < 30) { const gap = q.left - p.right; if (gap > 68) issues.push({kind:'button-gap', detail: Math.round(gap) + 'px between "' + btns[i-1].a.textContent.trim() + '" and "' + btns[i].a.textContent.trim() + '"'}); } }
   });
+  // words split across lines (headings, buttons, short card text)
+  const splitSeen = new Set();
+  main.querySelectorAll('.fe-block h1, .fe-block h2, .fe-block h3, .fe-block h4, .fe-block a.sqs-block-button-element, .fe-block p').forEach(el => {
+    if (!vis(el)) return;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n;
+    while ((n = walker.nextNode())) { const t = n.textContent; const re = /[A-Za-z\u00C0-\u024F\u2019']{4,}/g; let m;
+      while ((m = re.exec(t))) { const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+        const tops = new Set([...rg.getClientRects()].filter(r => r.width > 1).map(r => Math.round(r.top)));
+        if (tops.size > 1) { const k = m[0]; if (!splitSeen.has(k)) { splitSeen.add(k); issues.push({kind:'word-split', detail: k + ' in "' + (el.innerText||'').trim().slice(0,40) + '"'}); } } } }
+  });
+  // pictures shown much larger than the file
+  main.querySelectorAll('img').forEach(im => { if (!vis(im) || !im.naturalWidth) return; const r = im.getBoundingClientRect();
+    if (r.width > im.naturalWidth * 1.35 * (window.devicePixelRatio || 1) && r.width > 200) issues.push({kind:'stretched-image', detail: (im.alt||im.src.split('/').pop()).slice(0,50) + ' ' + Math.round(r.width) + 'px from ' + im.naturalWidth + 'px'}); });
+  // fallback font
+  const bf = getComputedStyle(document.body).fontFamily; if (/^\s*(sans-serif|serif|arial|helvetica)/i.test(bf)) issues.push({kind:'fallback-font', detail: bf});
+  // low contrast for small text
+  const parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(',').map(parseFloat); return {r:v[0],g:v[1],b:v[2],a:v.length>3?v[3]:1}; };
+  const lum = c => { const f = x => { x/=255; return x <= 0.03928 ? x/12.92 : Math.pow((x+0.055)/1.055, 2.4); }; return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); };
+  const bgOf = e => { while (e && e.nodeType === 1) { const cs = getComputedStyle(e); if (cs.backgroundImage && cs.backgroundImage !== 'none') return null; const c = parse(cs.backgroundColor); if (c && c.a > 0.9) return c; e = e.parentElement; } return {r:255,g:255,b:255,a:1}; };
+  const lcSeen = new Set();
+  main.querySelectorAll('.fe-block p, .fe-block li, .fe-block span, .fe-block a').forEach(e => { if (!vis(e) || !(e.innerText||'').trim()) return; if (e.closest('.image-block, .sqs-block-image')) return;
+    const cs = getComputedStyle(e); if (parseFloat(cs.fontSize) >= 24) return; const fg = parse(cs.color); const bg = bgOf(e); if (!fg || !bg) return;
+    const L1 = lum(fg), L2 = lum(bg); const ratio = (Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05);
+    if (ratio < 4.5) { const k = cs.color + '/' + JSON.stringify(bg); if (!lcSeen.has(k)) { lcSeen.add(k); issues.push({kind:'low-contrast', detail: ratio.toFixed(2) + ':1 "' + e.innerText.trim().slice(0,30) + '"'}); } } });
   const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
   main.querySelectorAll('.eh-port').forEach(h => h.shadowRoot && h.shadowRoot.querySelectorAll('[id]').forEach(e => ids.push(e.id)));
   return {issues, links, ids};
