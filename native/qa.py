@@ -80,9 +80,9 @@ JS = r"""
     const cs = getComputedStyle(e); if (parseFloat(cs.fontSize) >= 24) return; const fg = parse(cs.color); const bg = bgOf(e); if (!fg || !bg) return;
     const L1 = lum(fg), L2 = lum(bg); const ratio = (Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05);
     if (ratio < 4.5) { const k = cs.color + '/' + JSON.stringify(bg); if (!lcSeen.has(k)) { lcSeen.add(k); issues.push({kind:'low-contrast', detail: ratio.toFixed(2) + ':1 "' + e.innerText.trim().slice(0,30) + '"'}); } } });
-  const roSeen = new Set(); const RO_OK = /^(GoodMinded|YouTube|iPhone|iPad|McDonald|LinkedIn|PayPal|WordPress|JavaScript)$/;
+  const roSeen = new Set(); const RO_OK = /^(GoodMinded|YouTube|iPhone|iPad|McDonald|McDonalds|LinkedIn|PayPal|WordPress|JavaScript|GardenRunner|FestRunner|PowerPoint|SoundCloud|TikTok|WhatsApp)$/;
   main.querySelectorAll('.fe-block p, .fe-block li, .fe-block h1, .fe-block h2, .fe-block h3, .fe-block h4').forEach(e => { if (!vis(e)) return; const t = e.innerText || '';
-    const m = t.match(/\b[a-z]{3,}[A-Z][a-z]{2,}\b/g) || []; m.filter(w => !RO_OK.test(w.replace(/^[a-z]*(?=[A-Z][a-z]+[A-Z])/, ''))).forEach(w => { if (!roSeen.has(w)) { roSeen.add(w); issues.push({kind:'run-on', detail: '"' + w + '" in "' + t.trim().slice(0,50) + '"'}); } });
+    const m = t.match(/\b[A-Za-z][a-z]{2,}[A-Z][a-z]{2,}\b/g) || []; m.filter(w => !RO_OK.test(w.replace(/^[a-z]*(?=[A-Z][a-z]+[A-Z])/, ''))).forEach(w => { if (!roSeen.has(w)) { roSeen.add(w); issues.push({kind:'run-on', detail: '"' + w + '" in "' + t.trim().slice(0,50) + '"'}); } });
     const m2 = t.match(/[a-z]{2,}[.!?][A-Z][a-z]+/g) || []; m2.forEach(w => { if (!/\.(com|org|net|love)/i.test(w) && !roSeen.has(w)) { roSeen.add(w); issues.push({kind:'run-on', detail: '"' + w + '" in "' + t.trim().slice(0,50) + '"'}); } });
     e.querySelectorAll('a + a').forEach(a => { const prev = a.previousSibling; if (prev && prev.nodeType === 1 && prev.tagName === 'A') { const k = 'aa' + a.innerText; if (!roSeen.has(k)) { roSeen.add(k); issues.push({kind:'run-on', detail: 'links touch: "' + prev.innerText.trim().slice(0,25) + '|' + a.innerText.trim().slice(0,25) + '"'}); } } }); });
   // buttons: too short, or not lined up with the text column above them
