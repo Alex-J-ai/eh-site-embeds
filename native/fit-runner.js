@@ -25,7 +25,7 @@ window.__fitSection = function(fe, need){
 window.__fitPack = function(fe, need){
   const id = it => it.content.value.id;
   const B = fe.gridContents.filter(it => /button$/.test(it.content.value.definitionName)).map(it => ({it, l: it.layout.desktop, ox0: it.layout.desktop.start.x, ox1: it.layout.desktop.end.x, w: (need[id(it)]||[])[2] || (it.layout.desktop.end.x - it.layout.desktop.start.x + 1)}));
-  B.forEach(b => { const v = b.it.content.value.value; v.containerStyles = Object.assign({}, v.containerStyles || {}, {backgroundEnabled: false, stretchedToFill: true}); v.buttonAlignment = 'center'; });
+  B.forEach(b => { const v = b.it.content.value.value; v.containerStyles = Object.assign({}, v.containerStyles || {}, {backgroundEnabled: false, stretchedToFill: false}); v.buttonAlignment = 'center'; });
   const rows = {}; B.forEach(b => { (rows[b.l.start.y] = rows[b.l.start.y] || []).push(b); });
   Object.values(rows).forEach(r => { r.sort((a,b)=>a.ox0-b.ox0);
     // split into groups of buttons that sat next to each other
