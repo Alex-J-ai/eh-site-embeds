@@ -19,7 +19,7 @@ JS = r"""
     blocks.forEach(b => { b.style.gridRowEnd = 'span 1'; b.style.alignSelf = 'start'; b.style.height = 'auto';
       const inner = b.firstElementChild; if (inner) { inner.style.height = 'auto'; inner.style.minHeight = '0'; } });
     blocks.forEach(b => {
-      const id = (b.className.match(/fe-block-([0-9a-f]+)/) || [])[1]; if (!id) return;
+      const id = (b.className.match(/fe-block-([0-9a-zA-Z_]+)/) || [])[1]; if (!id) return;
       const inner = b.firstElementChild || b;
       const kind = /image/.test(inner.className) ? 'image' : /button/.test(inner.className) ? 'button' : /html/.test(inner.className) ? 'text' : 'other';
       let px;
