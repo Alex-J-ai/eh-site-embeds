@@ -4866,3 +4866,8 @@ h3 .gc-min{margin:0 0 0 8px;vertical-align:middle}
 
 /* 0.7.10: long text links wrap instead of pushing past the screen (GoodMinded) */
 :host .txtlink{white-space:normal;flex-wrap:wrap;max-width:100%}
+
+/* The two practice tools drawn full width outside the Squarespace grid get the page's side margin
+   (moved here from the site's Custom CSS, 2026-12-11) */
+:host([data-eh-port^="nat-recognizing-self-judgment"]), :host([data-eh-port^="nat-understanding-feelings"]) { padding-left: 3.8vw; padding-right: 3.8vw; box-sizing: border-box; }
+@media (max-width: 767px) { :host([data-eh-port^="nat-recognizing-self-judgment"]), :host([data-eh-port^="nat-understanding-feelings"]) { padding-left: 6vw; padding-right: 6vw; } }
