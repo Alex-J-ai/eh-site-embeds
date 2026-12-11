@@ -90,7 +90,11 @@ def inline(el):
             if t: out.append('<a href="%s">%s</a>' % (H.escape(href), t))
         elif c.name in ('strong', 'b'):
             t = inline(c)
-            if t.strip(): out.append('<strong>%s</strong>' % t)
+            if t.strip():
+                out.append('<strong>%s</strong>' % t)
+                nx = c.next_sibling
+                if isinstance(nx, NavigableString) and re.match(r'[A-Za-z0-9‘“]', str(nx)):
+                    out.append('<br>')  # a bold label sitting on its own line (display:block in Demo F)
         elif c.name in ('em', 'i', 'cite'):
             t = inline(c)
             if t.strip(): out.append('<em>%s</em>' % t)
@@ -98,11 +102,19 @@ def inline(el):
             out.append('<br>')
         elif c.name in ('img', 'svg'):
             continue
+        elif c.name in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'blockquote', 'figcaption'):
+            t = inline(c).strip()
+            if not t: continue
+            if c.name[0] == 'h': t = '<strong>%s</strong>' % t
+            if out and not ''.join(out).rstrip().endswith('<br>'): out.append('<br>')
+            out.append(t + '<br>')  # block pieces keep their own line
         else:
             t = inline(c)
             out.append(t + (' ' if c.name == 'span' and t and not t.endswith(' ') else ''))
-    s = ''.join(out)
-    return re.sub(r'\s+', ' ', s)
+    s = re.sub(r'\s+', ' ', ''.join(out))
+    s = re.sub(r'</a>\s*<a ', '</a> · <a ', s)
+    s = re.sub(r'(\s*<br>\s*)+', '<br>', s)
+    return re.sub(r'^(\s*<br>)+|(<br>\s*)+$', '', s)
 
 SYMBOLS = re.compile(r'^[\u2190-\u21ff\u279c\u203a\u00bb>\-\u2013\u2014\u2022\u00b7\u2726\u273a\u2735\u2736\s]+$')
 
