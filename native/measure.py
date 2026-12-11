@@ -27,6 +27,11 @@ JS = r"""
         const img = b.querySelector('img'); const w = b.getBoundingClientRect().width;
         const r = img && img.naturalWidth ? img.naturalHeight / img.naturalWidth : 0.75;
         px = w * Math.min(r, 1.25);
+      } else if (kind === 'button') {
+        // measure the button's own height, not the stretched-to-fill box
+        const a = b.querySelector('a, button');
+        if (a) { a.style.height = 'auto'; a.style.minHeight = '0'; }
+        px = Math.max(48, a ? a.getBoundingClientRect().height : inner.getBoundingClientRect().height);  // buttons draw at 46-52px (Custom CSS)
       } else {
         px = inner.scrollHeight || inner.getBoundingClientRect().height;
       }

@@ -85,6 +85,23 @@ JS = r"""
     const m = t.match(/\b[a-z]{3,}[A-Z][a-z]{2,}\b/g) || []; m.filter(w => !RO_OK.test(w.replace(/^[a-z]*(?=[A-Z][a-z]+[A-Z])/, ''))).forEach(w => { if (!roSeen.has(w)) { roSeen.add(w); issues.push({kind:'run-on', detail: '"' + w + '" in "' + t.trim().slice(0,50) + '"'}); } });
     const m2 = t.match(/[a-z]{2,}[.!?][A-Z][a-z]+/g) || []; m2.forEach(w => { if (!/\.(com|org|net|love)/i.test(w) && !roSeen.has(w)) { roSeen.add(w); issues.push({kind:'run-on', detail: '"' + w + '" in "' + t.trim().slice(0,50) + '"'}); } });
     e.querySelectorAll('a + a').forEach(a => { const prev = a.previousSibling; if (prev && prev.nodeType === 1 && prev.tagName === 'A') { const k = 'aa' + a.innerText; if (!roSeen.has(k)) { roSeen.add(k); issues.push({kind:'run-on', detail: 'links touch: "' + prev.innerText.trim().slice(0,25) + '|' + a.innerText.trim().slice(0,25) + '"'}); } } }); });
+  // buttons: too short, or not lined up with the text column above them
+  const W = innerWidth, gapLimit = W >= 768 ? 140 : 100, edgeLimit = W >= 768 ? 100 : 70;
+  main.querySelectorAll('.fluid-engine').forEach(fe => {
+    const bl = [...fe.querySelectorAll(':scope > .fe-block')].filter(b => b.offsetParent && b.getBoundingClientRect().height > 2);
+    const R = b => b.getBoundingClientRect();
+    bl.forEach(b => { const a = b.querySelector('.sqs-block-button-element'); if (!a) return; const ar = a.getBoundingClientRect();
+      if (ar.height < 40) issues.push({kind:'button-short', detail: Math.round(ar.height) + 'px "' + a.innerText.trim().slice(0,30) + '"'});
+      if (W >= 768) { const above = bl.filter(t => t !== b && t.querySelector('.sqs-html-content') && R(t).bottom <= ar.top + 4 && ar.top - R(t).bottom < 90 && R(t).left < ar.right && R(t).right > ar.left);
+        if (above.length) { const t = above.sort((x,y) => R(y).bottom - R(x).bottom)[0]; const tl = t.querySelector('.sqs-background-enabled') ? R(t).left : (t.querySelector('.sqs-html-content > *') || t).getBoundingClientRect().left;
+          if (ar.left < tl - 16) issues.push({kind:'button-misaligned', detail: Math.round(tl - ar.left) + 'px left of its text "' + a.innerText.trim().slice(0,30) + '"'}); } } });
+    // spacing: empty gaps inside a section, and empty space before or after its content
+    if (fe.closest('footer')) return; const fr = fe.getBoundingClientRect(); const rs = bl.map(R).sort((x,y) => x.top - y.top); if (!rs.length) return;
+    let cur = rs[0].bottom, gap = 0; rs.slice(1).forEach(r => { if (r.top - cur > gap) gap = r.top - cur; cur = Math.max(cur, r.bottom); });
+    const lead = rs[0].top - fr.top, trail = fr.bottom - Math.max(...rs.map(r => r.bottom)); const label = (fe.innerText || '').trim().slice(0,30).replace(/\s+/g,' ');
+    if (gap > gapLimit) issues.push({kind:'spacing-gap', detail: Math.round(gap) + 'px gap in "' + label + '"'});
+    if (lead > edgeLimit || trail > edgeLimit) issues.push({kind:'spacing-edge', detail: 'empty ' + Math.round(Math.max(lead, trail)) + 'px ' + (lead > trail ? 'above' : 'below') + ' content in "' + label + '"'});
+  });
   const ids = [...document.querySelectorAll('[id]')].map(e => e.id);
   main.querySelectorAll('.eh-port').forEach(h => h.shadowRoot && h.shadowRoot.querySelectorAll('[id]').forEach(e => ids.push(e.id)));
   return {issues, links, ids};
