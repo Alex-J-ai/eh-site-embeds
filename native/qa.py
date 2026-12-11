@@ -36,6 +36,10 @@ JS = r"""
     R.filter(x => /button-block/.test(x.inner.className)).forEach(x => { const a = x.b.querySelector('a'); if (!a) return;
       const rg = document.createRange(); rg.selectNodeContents(a); const tops = new Set([...rg.getClientRects()].filter(r => r.width > 2).map(r => Math.round(r.top / 4)));
       if (tops.size > 1) issues.push({kind:'button-wrapped', detail: a.textContent.trim().slice(0,50)}); });
+    // buttons side by side should match in height (and width when they fill their blocks)
+    const BR = R.filter(x => /button-block/.test(x.inner.className)).map(x => x.b.querySelector('a')).filter(Boolean).map(a => a.getBoundingClientRect());
+    for (let i = 0; i < BR.length; i++) for (let j = i+1; j < BR.length; j++) { const p = BR[i], q = BR[j];
+      if (Math.abs(p.top - q.top) < 8 && Math.abs(p.height - q.height) > 4) issues.push({kind:'button-size-mismatch', detail: Math.round(p.height) + 'px vs ' + Math.round(q.height) + 'px tall'}); }
     // overlaps (ignore image under text: photo bands)
     for (let i = 0; i < R.length; i++) for (let j = i+1; j < R.length; j++) {
       const a = R[i], c = R[j]; const ia = /image/.test(a.inner.className), ic = /image/.test(c.inner.className);
@@ -72,7 +76,7 @@ async def main(out, urls):
         async def one(url):
             async with sem:
                 res = {'issues': [], 'links': []}
-                for w in (1440, 390):
+                for w in (1920, 1440, 1280, 1024, 820, 390):
                     pg = await ctx.new_page(); await pg.set_viewport_size({'width': w, 'height': 900})
                     await pg.goto(SQ + '/' + url, wait_until='networkidle', timeout=60000)
                     await pg.evaluate("window.scrollTo(0, document.body.scrollHeight)"); await pg.wait_for_timeout(1500)

@@ -46,7 +46,7 @@ async def main(urls):
         b = await p.chromium.launch()
         async def one(url):
             r = {}
-            for w in (1440, 390):
+            for w in (1440, 390, 1280):
                 pg = await b.new_page(viewport={'width': w, 'height': 900})
                 for attempt in range(3):
                     try:
@@ -59,7 +59,7 @@ async def main(urls):
                 await pg.close()
             def rv(v): return v[0] if isinstance(v, list) else v
             def cv(v): return v[1] if isinstance(v, list) else 0
-            res[url] = {k: [rv(r[1440].get(k, 1)), rv(r[390].get(k, 1)), cv(r[1440].get(k, 0))] for k in set(r[1440]) | set(r[390])}
+            res[url] = {k: [rv(r[1440].get(k, 1)), rv(r[390].get(k, 1)), max(cv(r[1440].get(k, 0)), cv(r[1280].get(k, 0)))] for k in set(r[1440]) | set(r[390])}
             print(url, len(res[url]), flush=True)
         sem = asyncio.Semaphore(4)
         async def guarded(u):
