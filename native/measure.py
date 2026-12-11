@@ -37,8 +37,8 @@ JS = r"""
       }
       const rows = Math.max(1, Math.ceil((px + gap) / pitch - 0.08));
       if (kind === 'button') { const a = b.querySelector('a'); if (a) { a.style.whiteSpace = 'nowrap'; a.style.width = 'max-content'; }
-        const bw = a ? a.getBoundingClientRect().width : 0;
-        out[id] = [rows, Math.max(2, Math.ceil((bw + 14) / cpitch))]; }
+        let bw = 0; if (a) { const cs = getComputedStyle(a); const sp = document.createElement('span'); sp.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:' + cs.font + ';letter-spacing:' + cs.letterSpacing; sp.textContent = a.textContent.trim(); document.body.appendChild(sp); bw = sp.getBoundingClientRect().width + 2 * 22; sp.remove(); }  // label width + the button's own side padding (the box itself is stretched)
+        out[id] = [rows, Math.max(4, Math.ceil((bw + 14) / cpitch))]; }
       else out[id] = rows;
     });
   });
